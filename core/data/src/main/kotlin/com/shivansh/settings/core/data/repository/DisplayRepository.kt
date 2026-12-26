@@ -9,8 +9,8 @@ import com.shivansh.settings.core.common.DispatcherProvider
 import com.shivansh.settings.core.data.local.PreferencesRepository
 import com.shivansh.settings.core.model.DisplayInfo
 import com.shivansh.settings.core.model.PermissionChecker
-import com.shivansh.settings.core.model.ThemeModeOption
 import com.shivansh.settings.core.model.SpecialPermission
+import com.shivansh.settings.core.model.ThemeModeOption
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 

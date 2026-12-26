@@ -23,9 +23,9 @@ import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SimSlotInfo
 import com.shivansh.settings.core.model.VpnStatus
 import com.shivansh.settings.core.model.WifiStatus
-import kotlinx.coroutines.withContext
 import java.net.Inet4Address
 import java.net.NetworkInterface
+import kotlinx.coroutines.withContext
 
 class ConnectivityRepository(
     private val context: Context,

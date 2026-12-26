@@ -10,6 +10,7 @@ trim_trailing_whitespace = true
 
 [*.{kt,kts}]
 ktlint_code_style = android_studio
+ij_kotlin_imports_layout = *
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_max-line-length = disabled
 ktlint_standard_no-wildcard-imports = disabled
@@ -20,6 +21,7 @@ ktlint_standard_argument-list-wrapping = disabled
 ktlint_standard_parameter-list-wrapping = disabled
 ktlint_standard_multiline-expression-wrapping = disabled
 ktlint_standard_function-signature = disabled
+ktlint_standard_function-literal = disabled
 
 [*.{xml,yml,yaml,json,md}]
 indent_size = 2

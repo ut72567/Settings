@@ -14,9 +14,9 @@ import com.shivansh.settings.core.model.DefaultAppEntry
 import com.shivansh.settings.core.model.DeveloperInfo
 import com.shivansh.settings.core.model.GeneralOverview
 import com.shivansh.settings.core.model.KeyboardEntry
-import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.TimeZone
+import kotlinx.coroutines.withContext
 
 class GeneralRepository(
     private val context: Context,

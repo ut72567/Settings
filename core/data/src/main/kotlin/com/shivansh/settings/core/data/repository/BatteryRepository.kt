@@ -13,8 +13,8 @@ import com.shivansh.settings.core.model.AppBatteryUsageItem
 import com.shivansh.settings.core.model.BatteryInfo
 import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
-import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.withContext
 
 class BatteryRepository(
     private val context: Context,
