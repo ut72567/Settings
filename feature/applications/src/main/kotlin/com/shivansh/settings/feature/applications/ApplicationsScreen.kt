@@ -317,7 +317,9 @@ private fun AppDetailScreen(
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val bmp = remember(app.packageName) { loadIcon(app.packageName)?.toBitmapOrNull() }
+                            val bmp = remember(app.packageName) {
+                                loadIcon(app.packageName)?.toBitmapOrNull()
+                            }
                             if (bmp != null) {
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
