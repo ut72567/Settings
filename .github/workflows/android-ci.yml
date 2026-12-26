@@ -58,7 +58,9 @@ jobs:
 
       - name: Run unit & Compose UI tests (Standalone & Privileged)
         id: unit_tests
-        run: ./gradlew :core:capabilities:test :core:model:test testDebugUnitTest :app:testStandaloneDebugUnitTest :app:testPrivilegedDebugUnitTest --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :core:capabilities:test :core:model:test testDebugUnitTest :app:testStandaloneDebugUnitTest :app:testPrivilegedDebugUnitTest --no-daemon --stacktrace 2>&1 | tee /tmp/unit_tests.log
 
       - name: Annotate failed unit tests
         if: failure() && steps.unit_tests.outcome == 'failure'
@@ -66,6 +68,7 @@ jobs:
           python3 - <<'PY'
           import glob
           import os
+          import pathlib
           import xml.etree.ElementTree as ET
 
           def escape(value: str) -> str:
@@ -90,7 +93,11 @@ jobs:
                           failures.append((xml_path, f"{cls}.{name}", snippet))
 
           if not failures:
-              print("::error title=unit-tests::Test step failed before producing JUnit XML failure entries.")
+              log_path = pathlib.Path("/tmp/unit_tests.log")
+              txt = log_path.read_text(errors="replace") if log_path.exists() else ""
+              lines = [l for l in txt.splitlines() if "e: " in l or "FAILED" in l or "Unresolved" in l or "error:" in l]
+              msg = "\n".join(lines[-25:]) if lines else txt[-1200:]
+              print(f"::error title=unit-tests-compile::{escape(msg[:1200])}")
           else:
               seen = set()
               emitted = 0
