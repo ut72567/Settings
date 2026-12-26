@@ -284,6 +284,23 @@ private fun AppDetailScreen(
     val context = LocalContext.current
     var showUninstallConfirm by remember { mutableStateOf(false) }
 
+    if (showUninstallConfirm && detailState is UiState.Success) {
+        val app = detailState.data.summary
+        SettingsConfirmationDialog(
+            title = "Uninstall ${app.appName}?",
+            message = "Android will prompt you to confirm removing ${app.packageName}.",
+            confirmLabel = "Continue",
+            onConfirm = {
+                showUninstallConfirm = false
+                val intent = Intent(Intent.ACTION_DELETE).apply {
+                    data = Uri.fromParts("package", app.packageName, null)
+                }
+                SystemIntentLauncher.launchIntent(context, intent)
+            },
+            onDismiss = { showUninstallConfirm = false },
+        )
+    }
+
     SettingsScaffold(title = "App Details", onBack = onBack) {
         when (detailState) {
             is UiState.Loading -> item { LoadingStateCard("Loading app metadata...") }
@@ -291,22 +308,6 @@ private fun AppDetailScreen(
             is UiState.Success -> {
                 val detail = detailState.data
                 val app = detail.summary
-
-                if (showUninstallConfirm) {
-                    SettingsConfirmationDialog(
-                        title = "Uninstall ${app.appName}?",
-                        message = "Android will prompt you to confirm removing ${app.packageName}.",
-                        confirmLabel = "Continue",
-                        onConfirm = {
-                            showUninstallConfirm = false
-                            val intent = Intent(Intent.ACTION_DELETE).apply {
-                                data = Uri.fromParts("package", app.packageName, null)
-                            }
-                            SystemIntentLauncher.launchIntent(context, intent)
-                        },
-                        onDismiss = { showUninstallConfirm = false },
-                    )
-                }
 
                 item {
                     SettingsGroupedCard {
