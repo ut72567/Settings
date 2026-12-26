@@ -38,7 +38,23 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run ktlint formatting & static checks
-        run: ./gradlew ktlintCheck --no-daemon --stacktrace
+        id: ktlint
+        run: |
+          set -o pipefail
+          ./gradlew ktlintCheck --no-daemon --stacktrace 2>&1 | tee /tmp/ktlint.log
+
+      - name: Annotate ktlint failures
+        if: failure() && steps.ktlint.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          def escape(v: str) -> str:
+              return v.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          txt = pathlib.Path("/tmp/ktlint.log").read_text(errors="replace")
+          lines = [l for l in txt.splitlines() if ".kt:" in l or "FAILED" in l or "e: " in l or "Unresolved" in l]
+          msg = "\n".join(lines[-25:]) if lines else txt[-1200:]
+          print(f"::error title=ktlint-or-compile::{escape(msg[:1200])}")
+          PY
 
       - name: Run unit & Compose UI tests (Standalone & Privileged)
         id: unit_tests
@@ -145,7 +161,23 @@ jobs:
           PY
 
       - name: Build Standalone & Privileged Debug APKs
-        run: ./gradlew :app:assembleStandaloneDebug :app:assemblePrivilegedDebug --no-daemon --stacktrace
+        id: build_debug
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleStandaloneDebug :app:assemblePrivilegedDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build_debug.log
+
+      - name: Annotate debug build failures
+        if: failure() && steps.build_debug.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          def escape(v: str) -> str:
+              return v.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          txt = pathlib.Path("/tmp/build_debug.log").read_text(errors="replace")
+          lines = [l for l in txt.splitlines() if "e: " in l or "FAILED" in l or "Unresolved" in l]
+          msg = "\n".join(lines[-25:]) if lines else txt[-1200:]
+          print(f"::error title=build-debug::{escape(msg[:1200])}")
+          PY
 
       - name: Prepare APK artifacts
         if: success()
