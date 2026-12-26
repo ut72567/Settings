@@ -2,11 +2,12 @@ package com.shivansh.settings.core.data.local
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
 import com.shivansh.settings.core.model.DeviceModelSpec
 import com.shivansh.settings.core.model.IdentityProfile
 import com.shivansh.settings.core.model.ThemeModeOption
@@ -15,9 +16,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "settings_preferences",
-)
+private val dataStoreLock = Any()
+private val dataStoreCache = mutableMapOf<String, DataStore<Preferences>>()
+
+private fun Context.settingsDataStore(): DataStore<Preferences> {
+    val appContext = applicationContext ?: this
+    val file = appContext.preferencesDataStoreFile("settings_preferences")
+    val key = file.canonicalPath
+    return synchronized(dataStoreLock) {
+        dataStoreCache.getOrPut(key) {
+            PreferenceDataStoreFactory.create(produceFile = { file })
+        }
+    }
+}
 
 object ModelCatalog {
     val models: List<DeviceModelSpec> = listOf(
@@ -97,16 +108,16 @@ class DataStorePreferencesRepository(
         val IDENTITY_PROFILE = stringPreferencesKey("identity_profile_json")
     }
 
-    override val themeMode: Flow<ThemeModeOption> = context.settingsDataStore.data.map { prefs ->
+    override val themeMode: Flow<ThemeModeOption> = context.settingsDataStore().data.map { prefs ->
         val raw = prefs[Keys.THEME_MODE] ?: ThemeModeOption.SYSTEM.name
         runCatching { ThemeModeOption.valueOf(raw) }.getOrDefault(ThemeModeOption.SYSTEM)
     }
 
-    override val useDynamicColor: Flow<Boolean> = context.settingsDataStore.data.map { prefs ->
+    override val useDynamicColor: Flow<Boolean> = context.settingsDataStore().data.map { prefs ->
         prefs[Keys.DYNAMIC_COLOR] ?: true
     }
 
-    override val identityProfile: Flow<IdentityProfile> = context.settingsDataStore.data.map { prefs ->
+    override val identityProfile: Flow<IdentityProfile> = context.settingsDataStore().data.map { prefs ->
         val raw = prefs[Keys.IDENTITY_PROFILE]
         if (raw.isNullOrBlank()) {
             IdentityProfile()
@@ -117,25 +128,25 @@ class DataStorePreferencesRepository(
     }
 
     override suspend fun setThemeMode(mode: ThemeModeOption) {
-        context.settingsDataStore.edit { prefs ->
+        context.settingsDataStore().edit { prefs ->
             prefs[Keys.THEME_MODE] = mode.name
         }
     }
 
     override suspend fun setUseDynamicColor(enabled: Boolean) {
-        context.settingsDataStore.edit { prefs ->
+        context.settingsDataStore().edit { prefs ->
             prefs[Keys.DYNAMIC_COLOR] = enabled
         }
     }
 
     override suspend fun saveIdentityProfile(profile: IdentityProfile) {
-        context.settingsDataStore.edit { prefs ->
+        context.settingsDataStore().edit { prefs ->
             prefs[Keys.IDENTITY_PROFILE] = json.encodeToString(profile.copy(enabled = true))
         }
     }
 
     override suspend fun resetIdentityProfile() {
-        context.settingsDataStore.edit { prefs ->
+        context.settingsDataStore().edit { prefs ->
             prefs.remove(Keys.IDENTITY_PROFILE)
         }
     }

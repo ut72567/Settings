@@ -257,10 +257,11 @@ fun SettingsInfoRow(
     icon: ImageVector? = null,
     iconColor: Color = SettingsColors.Slate,
     onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val ext = LocalSettingsExtendedColors.current
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 13.dp),

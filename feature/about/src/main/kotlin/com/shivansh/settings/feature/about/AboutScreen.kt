@@ -192,22 +192,16 @@ fun AboutScreen(
                             value = pres.displayStorageLabel,
                         )
                         SettingsHairlineDivider(hasLeadingIcon = false)
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("model_number_row"),
-                            color = ext.cardSurface,
-                        ) {
-                            SettingsInfoRow(
-                                label = "Model Number",
-                                value = pres.displayModelNumber,
-                                onClick = {
-                                    if (sevenTapDetector.registerTap()) {
-                                        onOpenIdentityCustomization()
-                                    }
-                                },
-                            )
-                        }
+                        SettingsInfoRow(
+                            label = "Model Number",
+                            value = pres.displayModelNumber,
+                            onClick = {
+                                if (sevenTapDetector.registerTap()) {
+                                    onOpenIdentityCustomization()
+                                }
+                            },
+                            modifier = Modifier.testTag("model_number_row"),
+                        )
                     }
                 }
 

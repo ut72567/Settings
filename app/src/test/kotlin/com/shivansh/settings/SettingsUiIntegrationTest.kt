@@ -1,6 +1,5 @@
 package com.shivansh.settings
 
-import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -24,16 +23,19 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w412dp-h915dp-xxhdpi")
 class SettingsUiIntegrationTest {
 
     @get:Rule
     val composeRule = createComposeRule()
 
+    private fun appContainer(): AppContainer {
+        return ApplicationProvider.getApplicationContext<SettingsApplication>().container
+    }
+
     @Test
     fun homeScreen_rendersCoreSections_inDarkTheme() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val container = AppContainer(app)
+        val container = appContainer()
 
         composeRule.setContent {
             SettingsTheme(themeMode = ThemeModeOption.DARK, useDynamicColor = false) {
@@ -43,6 +45,7 @@ class SettingsUiIntegrationTest {
 
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
         composeRule.onNodeWithText("Connectivity").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasText("Display & Appearance"))
         composeRule.onNodeWithText("Display & Appearance").assertIsDisplayed()
         composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasText("Sound & Haptics"))
         composeRule.onNodeWithText("Sound & Haptics").assertIsDisplayed()
@@ -54,8 +57,7 @@ class SettingsUiIntegrationTest {
 
     @Test
     fun searchScreen_findsDarkMode_andNavigatesToDisplay() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val container = AppContainer(app)
+        val container = appContainer()
 
         composeRule.setContent {
             SettingsTheme(themeMode = ThemeModeOption.LIGHT, useDynamicColor = false) {
@@ -79,8 +81,7 @@ class SettingsUiIntegrationTest {
 
     @Test
     fun sevenConsecutiveTapsOnModelNumber_opensIdentityAndSavesProfile() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val container = AppContainer(app)
+        val container = appContainer()
         runBlocking { container.preferencesRepository.resetIdentityProfile() }
         var closeTriggered = false
 
@@ -103,8 +104,7 @@ class SettingsUiIntegrationTest {
         composeRule.onNodeWithText("About").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("Model Number").fetchSemanticsNodes().isNotEmpty() ||
-                composeRule.onAllNodesWithText("Device Presentation").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Model Number").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasText("Model Number"))
 

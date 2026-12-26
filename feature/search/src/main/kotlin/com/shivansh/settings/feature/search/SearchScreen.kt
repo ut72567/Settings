@@ -35,7 +35,9 @@ import com.shivansh.settings.core.model.SearchResultItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -53,7 +55,9 @@ class SearchViewModel(
 
     val uiState: StateFlow<SearchUiState> = combine(
         queryFlow,
-        searchSettingsUseCase.observeRecentQueries(),
+        searchSettingsUseCase.observeRecentQueries()
+            .onStart { emit(emptyList()) }
+            .catch { emit(emptyList()) },
     ) { query, recent ->
         SearchUiState(
             query = query,
