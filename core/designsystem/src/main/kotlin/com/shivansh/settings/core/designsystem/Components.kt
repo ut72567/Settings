@@ -145,7 +145,7 @@ fun SettingsScaffold(
                 }
             }
 
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = showCompactTitle,
                 enter = fadeIn(tween(150)),
                 exit = fadeOut(tween(120)),
