@@ -14,6 +14,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shivansh.settings.core.designsystem.SettingsTheme
 import com.shivansh.settings.core.model.ThemeModeOption
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -22,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w412dp-h915dp-xxhdpi")
@@ -84,13 +86,13 @@ class SettingsUiIntegrationTest {
     fun sevenConsecutiveTapsOnModelNumber_opensIdentityAndSavesProfile() {
         val container = appContainer()
         runBlocking { container.preferencesRepository.resetIdentityProfile() }
-        var closeTriggered = false
+        val closeTriggered = AtomicBoolean(false)
 
         composeRule.setContent {
             SettingsTheme(themeMode = ThemeModeOption.LIGHT, useDynamicColor = false) {
                 SettingsNavHost(
                     container = container,
-                    onSaveAndCloseApp = { closeTriggered = true },
+                    onSaveAndCloseApp = { closeTriggered.set(true) },
                 )
             }
         }
@@ -100,11 +102,13 @@ class SettingsUiIntegrationTest {
         composeRule.onNodeWithText("General").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("About").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("About").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("Model Number").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasText("Model Number"))
@@ -115,6 +119,7 @@ class SettingsUiIntegrationTest {
         }
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
+            ShadowLooper.idleMainLooper()
             composeRule.onAllNodesWithText("Identity Presentation").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onAllNodesWithText("iPhone 16 Pro").onFirst().assertIsDisplayed()
@@ -124,8 +129,23 @@ class SettingsUiIntegrationTest {
             .performScrollToNode(hasText("Save Profile & Close Settings"))
         composeRule.onNodeWithText("Save Profile & Close Settings").performClick()
 
-        composeRule.waitUntil(timeoutMillis = 5_000) { closeTriggered }
-        assertTrue(closeTriggered)
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!closeTriggered.get() && System.currentTimeMillis() < deadline) {
+            ShadowLooper.idleMainLooper()
+            composeRule.waitForIdle()
+            Thread.sleep(25)
+        }
+        if (!closeTriggered.get()) {
+            val savedNow = runBlocking { container.preferencesRepository.identityProfile.first() }
+            val saveVisible = composeRule
+                .onAllNodesWithText("Save Profile & Close Settings")
+                .fetchSemanticsNodes()
+                .size
+            throw AssertionError(
+                "closeTriggered remained false after 5s; saveButtonNodes=$saveVisible, savedProfile=$savedNow",
+            )
+        }
+        assertTrue(closeTriggered.get())
 
         val saved = runBlocking { container.preferencesRepository.identityProfile.first() }
         assertTrue(saved.enabled)
