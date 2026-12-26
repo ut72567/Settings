@@ -47,7 +47,8 @@ class AppContainer(application: Application) {
     val preferencesRepository: PreferencesRepository = DataStorePreferencesRepository(context)
 
     val connectivityRepository = ConnectivityRepository(context, permissionChecker, dispatchers)
-    val displayRepository = DisplayRepository(context, permissionChecker, preferencesRepository, dispatchers)
+    val displayRepository =
+        DisplayRepository(context, permissionChecker, preferencesRepository, dispatchers)
     val soundRepository = SoundRepository(context, permissionChecker, dispatchers)
     val notificationRepository = NotificationRepository(
         context,
@@ -55,7 +56,8 @@ class AppContainer(application: Application) {
         database.settingsDao(),
         dispatchers,
     )
-    val privacySecurityRepository = PrivacySecurityRepository(context, permissionChecker, dispatchers)
+    val privacySecurityRepository =
+        PrivacySecurityRepository(context, permissionChecker, dispatchers)
     val batteryRepository = BatteryRepository(context, permissionChecker, dispatchers)
     val storageRepository = StorageRepository(context, permissionChecker, dispatchers)
     val applicationsRepository = ApplicationsRepository(context, permissionChecker, dispatchers)
