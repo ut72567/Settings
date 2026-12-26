@@ -41,7 +41,57 @@ jobs:
         run: ./gradlew ktlintCheck --no-daemon --stacktrace
 
       - name: Run unit & Compose UI tests (Standalone & Privileged)
+        id: unit_tests
         run: ./gradlew test testStandaloneDebugUnitTest testPrivilegedDebugUnitTest --no-daemon --stacktrace
+
+      - name: Annotate failed unit tests
+        if: failure() && steps.unit_tests.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          def escape(value: str) -> str:
+              return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          failures = []
+          for xml_path in sorted(glob.glob("**/build/test-results/**/TEST-*.xml", recursive=True)):
+              try:
+                  root = ET.parse(xml_path).getroot()
+              except Exception:
+                  continue
+              for tc in root.findall("testcase"):
+                  for tag in ("failure", "error"):
+                      node = tc.find(tag)
+                      if node is not None:
+                          cls = tc.attrib.get("classname", "unknown")
+                          name = tc.attrib.get("name", "unknown")
+                          msg = (node.attrib.get("message") or node.text or "").strip()
+                          detail = (node.text or "").strip()
+                          snippet = detail[:1200] if detail else msg[:1200]
+                          failures.append((xml_path, f"{cls}.{name}", snippet))
+
+          if not failures:
+              print("::error title=unit-tests::Test step failed before producing JUnit XML failure entries.")
+          else:
+              seen = set()
+              emitted = 0
+              for xml_path, title, snippet in failures:
+                  key = (title, snippet[:200])
+                  if key in seen:
+                      continue
+                  seen.add(key)
+                  if emitted < 9:
+                      print(f"::error title={escape(title)}::{escape(snippet)}")
+                      emitted += 1
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as fh:
+                      fh.write("\n### Failed Tests\n")
+                      for xml_path, title, snippet in failures[:10]:
+                          fh.write(f"- **{title}** (`{xml_path}`)\n```\n{snippet}\n```\n")
+          PY
 
       - name: Run Android Lint
         run: ./gradlew :app:lintStandaloneDebug :app:lintPrivilegedDebug --no-daemon --stacktrace
