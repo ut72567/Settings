@@ -1,7 +1,9 @@
 package com.shivansh.settings.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,7 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Apps
@@ -30,7 +35,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -46,10 +52,11 @@ import com.shivansh.settings.core.designsystem.LocalSettingsExtendedColors
 import com.shivansh.settings.core.designsystem.SettingsColors
 import com.shivansh.settings.core.designsystem.SettingsGroupedCard
 import com.shivansh.settings.core.designsystem.SettingsHairlineDivider
-import com.shivansh.settings.core.designsystem.SettingsIconBadge
 import com.shivansh.settings.core.designsystem.SettingsNavigationRow
+import com.shivansh.settings.core.designsystem.SettingsRadii
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSearchBar
+import com.shivansh.settings.core.designsystem.SettingsSectionFooter
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
 import com.shivansh.settings.core.model.SettingsCategory
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -188,33 +195,68 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onCategoryClick(SettingsCategory.ABOUT) }
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SettingsIconBadge(
-                        icon = Icons.Rounded.PhoneAndroid,
-                        backgroundColor = SettingsColors.Blue,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(50.dp)
+                            .clip(CircleShape)
+                            .background(ext.accentTonalContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PhoneAndroid,
+                            contentDescription = "About Device",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = state.deviceDisplayName,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (state.isCustomProfileActive) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(SettingsRadii.Pill))
+                                        .background(ext.warningContainer)
+                                        .padding(horizontal = 7.dp, vertical = 2.dp),
+                                ) {
+                                    Text(
+                                        text = "Custom",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = ext.warningContent,
+                                    )
+                                }
+                            }
+                        }
                         Text(
-                            text = state.deviceDisplayName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = state.deviceOsSummary,
+                            text = state.deviceOsSummary.ifBlank { "Device identity and system details" },
                             style = MaterialTheme.typography.bodyMedium,
                             color = ext.secondaryLabel,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    Spacer(modifier = Modifier.width(6.dp))
                     Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = "About Device",
-                        tint = ext.secondaryLabel,
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = ext.tertiaryLabel,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -226,7 +268,7 @@ fun HomeScreen(
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "Connectivity",
-                    subtitle = "Wi-Fi, Bluetooth, SIM, VPN & Diagnostics",
+                    subtitle = "Wi-Fi, Bluetooth, mobile network, VPN and diagnostics",
                     value = state.connectivitySummary,
                     icon = Icons.Rounded.Wifi,
                     iconColor = SettingsColors.Blue,
@@ -236,11 +278,11 @@ fun HomeScreen(
         }
 
         item {
-            SettingsSectionHeader("Appearance & Audio")
+            SettingsSectionHeader("Display & Audio")
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "Display & Appearance",
-                    subtitle = "Brightness, dark mode, scaling & refresh rate",
+                    subtitle = "Brightness, appearance, scaling and refresh rate",
                     value = state.displaySummary,
                     icon = Icons.Rounded.Brightness6,
                     iconColor = SettingsColors.Indigo,
@@ -249,7 +291,7 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "Sound & Haptics",
-                    subtitle = "Volume levels, ringtones, haptics & DND",
+                    subtitle = "Volumes, ringtones, haptics and Do Not Disturb",
                     icon = Icons.AutoMirrored.Rounded.VolumeUp,
                     iconColor = SettingsColors.Pink,
                     onClick = { onCategoryClick(SettingsCategory.SOUND) },
@@ -257,7 +299,7 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "Notifications & Focus",
-                    subtitle = "App notifications, channels & focus modes",
+                    subtitle = "App alerts, channels and focus profiles",
                     icon = Icons.Rounded.Notifications,
                     iconColor = SettingsColors.Red,
                     onClick = { onCategoryClick(SettingsCategory.NOTIFICATIONS) },
@@ -270,7 +312,7 @@ fun HomeScreen(
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "Battery",
-                    subtitle = "Charging status, health & power usage",
+                    subtitle = "Charging status, health and power saver",
                     value = state.batterySummary,
                     icon = Icons.Rounded.BatteryChargingFull,
                     iconColor = SettingsColors.Green,
@@ -279,7 +321,7 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "Storage",
-                    subtitle = "Internal, external & cleanup advisor",
+                    subtitle = "Volumes, breakdown and cleanup advisor",
                     value = state.storageSummary,
                     icon = Icons.Rounded.Storage,
                     iconColor = SettingsColors.Orange,
@@ -288,7 +330,7 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "Applications",
-                    subtitle = "Installed apps, permissions & storage",
+                    subtitle = "Installed apps, permissions and storage usage",
                     icon = Icons.Rounded.Apps,
                     iconColor = SettingsColors.Teal,
                     onClick = { onCategoryClick(SettingsCategory.APPLICATIONS) },
@@ -297,11 +339,11 @@ fun HomeScreen(
         }
 
         item {
-            SettingsSectionHeader("Privacy, Security & Access")
+            SettingsSectionHeader("Privacy & Access")
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "Privacy",
-                    subtitle = "Permissions overview & Privacy Dashboard",
+                    subtitle = "Permission overview and Privacy Dashboard",
                     icon = Icons.Rounded.PrivacyTip,
                     iconColor = SettingsColors.Cyan,
                     onClick = { onCategoryClick(SettingsCategory.PRIVACY) },
@@ -309,7 +351,7 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "Security",
-                    subtitle = "Screen lock, biometrics, encryption & admins",
+                    subtitle = "Screen lock, biometrics, encryption and admins",
                     icon = Icons.Rounded.Lock,
                     iconColor = SettingsColors.Slate,
                     onClick = { onCategoryClick(SettingsCategory.SECURITY) },
@@ -317,7 +359,7 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "Accessibility",
-                    subtitle = "TalkBack, captions, scaling & services",
+                    subtitle = "TalkBack, captions, display scaling and services",
                     icon = Icons.Rounded.AccessibilityNew,
                     iconColor = SettingsColors.Blue,
                     onClick = { onCategoryClick(SettingsCategory.ACCESSIBILITY) },
@@ -330,7 +372,7 @@ fun HomeScreen(
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "General",
-                    subtitle = "Language, date & time, defaults & developer",
+                    subtitle = "Language, date and time, defaults and developer info",
                     icon = Icons.Rounded.Settings,
                     iconColor = SettingsColors.Slate,
                     onClick = { onCategoryClick(SettingsCategory.GENERAL) },
@@ -338,12 +380,13 @@ fun HomeScreen(
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
                     title = "About Device",
-                    subtitle = "Hardware, OS, build & kernel specifications",
+                    subtitle = "Device identity, OS version, build and hardware specs",
                     icon = Icons.Rounded.Info,
                     iconColor = SettingsColors.Purple,
                     onClick = { onCategoryClick(SettingsCategory.ABOUT) },
                 )
             }
+            SettingsSectionFooter("Device controls adapt automatically to Android permissions and system capabilities.")
         }
     }
 }

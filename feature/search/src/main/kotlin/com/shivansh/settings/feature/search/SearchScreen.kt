@@ -5,17 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -107,6 +108,7 @@ fun SearchScreen(
                 query = state.query,
                 placeholder = "Try Bluetooth, Battery percentage, Dark mode...",
                 onQueryChange = viewModel::updateQuery,
+                onCancel = onBack,
             )
         }
 
@@ -119,9 +121,16 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SettingsSectionHeader("Recent Searches")
-                        TextButton(onClick = viewModel::clearHistory) {
-                            Text("Clear")
-                        }
+                        Text(
+                            text = "Clear",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(end = 12.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = viewModel::clearHistory)
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
                     }
                     SettingsGroupedCard {
                         state.recentQueries.forEachIndexed { index, q ->

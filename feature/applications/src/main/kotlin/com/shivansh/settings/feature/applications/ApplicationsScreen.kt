@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +64,7 @@ import com.shivansh.settings.core.designsystem.SettingsNavigationRow
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSearchBar
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
+import com.shivansh.settings.core.designsystem.SettingsSegmentedControl
 import com.shivansh.settings.core.model.AppDetailInfo
 import com.shivansh.settings.core.model.CapabilityId
 import com.shivansh.settings.core.model.CapabilityStatus
@@ -169,18 +169,11 @@ fun ApplicationsScreen(
             )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = !includeSystemApps,
-                    onClick = { includeSystemApps = false },
-                    label = { Text("User Apps") },
-                )
-                FilterChip(
-                    selected = includeSystemApps,
-                    onClick = { includeSystemApps = true },
-                    label = { Text("All (incl. System)") },
-                )
-            }
+            SettingsSegmentedControl(
+                options = listOf("User Apps", "All Apps"),
+                selectedIndex = if (includeSystemApps) 1 else 0,
+                onSelected = { index -> includeSystemApps = index == 1 },
+            )
         }
 
         when (val current = appsState) {
@@ -395,6 +388,7 @@ private fun AppDetailScreen(
                                 subtitle = "Remove application via Android package installer",
                                 icon = Icons.Rounded.DeleteOutline,
                                 iconColor = SettingsColors.Red,
+                                destructive = true,
                                 onClick = { showUninstallConfirm = true },
                             )
                         }

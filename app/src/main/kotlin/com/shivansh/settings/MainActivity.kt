@@ -3,6 +3,12 @@ package com.shivansh.settings
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
@@ -85,6 +91,30 @@ fun SettingsNavHost(
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
+        enterTransition = {
+            slideInHorizontally(
+                animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+                initialOffsetX = { fullWidth -> fullWidth },
+            ) + fadeIn(animationSpec = tween(durationMillis = 220))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+                targetOffsetX = { fullWidth -> -(fullWidth / 4) },
+            ) + fadeOut(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                initialOffsetX = { fullWidth -> -(fullWidth / 4) },
+            ) + fadeIn(animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                targetOffsetX = { fullWidth -> fullWidth },
+            ) + fadeOut(animationSpec = tween(durationMillis = 200))
+        },
     ) {
         composable(Routes.HOME) {
             val vm: HomeViewModel = viewModel(

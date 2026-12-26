@@ -14,7 +14,6 @@ import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import com.shivansh.settings.core.designsystem.SettingsGroupedCard
 import com.shivansh.settings.core.designsystem.SettingsHairlineDivider
 import com.shivansh.settings.core.designsystem.SettingsInfoRow
 import com.shivansh.settings.core.designsystem.SettingsNavigationRow
+import com.shivansh.settings.core.designsystem.SettingsProgressBar
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
 import com.shivansh.settings.core.model.CapabilityId
@@ -169,9 +169,8 @@ fun StorageScreen(
                                         color = ext.secondaryLabel,
                                     )
                                 }
-                                LinearProgressIndicator(
-                                    progress = { ratio },
-                                    modifier = Modifier.fillMaxWidth(),
+                                SettingsProgressBar(
+                                    progress = ratio,
                                     color = SettingsColors.Orange,
                                 )
                                 Text(

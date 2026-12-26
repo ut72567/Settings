@@ -2,11 +2,6 @@ package com.shivansh.settings.feature.display
 
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessAuto
@@ -20,18 +15,12 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +41,7 @@ import com.shivansh.settings.core.designsystem.SettingsInfoRow
 import com.shivansh.settings.core.designsystem.SettingsNavigationRow
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
+import com.shivansh.settings.core.designsystem.SettingsSelectionRow
 import com.shivansh.settings.core.designsystem.SettingsSliderRow
 import com.shivansh.settings.core.designsystem.SettingsToggleRow
 import com.shivansh.settings.core.model.CapabilityId
@@ -206,20 +196,11 @@ fun DisplayScreen(
                     SettingsSectionHeader("Appearance")
                     SettingsGroupedCard {
                         ThemeModeOption.entries.forEachIndexed { idx, option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { viewModel.setThemeMode(option) }
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(text = option.label, style = MaterialTheme.typography.bodyLarge)
-                                RadioButton(
-                                    selected = info.themeMode == option,
-                                    onClick = { viewModel.setThemeMode(option) },
-                                )
-                            }
+                            SettingsSelectionRow(
+                                title = option.label,
+                                selected = info.themeMode == option,
+                                onClick = { viewModel.setThemeMode(option) },
+                            )
                             if (idx < ThemeModeOption.entries.lastIndex) {
                                 SettingsHairlineDivider(hasLeadingIcon = false)
                             }

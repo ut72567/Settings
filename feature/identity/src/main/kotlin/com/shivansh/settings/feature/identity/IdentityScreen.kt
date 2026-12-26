@@ -1,6 +1,6 @@
 package com.shivansh.settings.feature.identity
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,24 +10,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -38,9 +32,18 @@ import com.shivansh.settings.core.designsystem.LocalSettingsExtendedColors
 import com.shivansh.settings.core.designsystem.SettingsColors
 import com.shivansh.settings.core.designsystem.SettingsGroupedCard
 import com.shivansh.settings.core.designsystem.SettingsHairlineDivider
+import com.shivansh.settings.core.designsystem.SettingsIconBadge
 import com.shivansh.settings.core.designsystem.SettingsInfoRow
+import com.shivansh.settings.core.designsystem.SettingsPillChip
+import com.shivansh.settings.core.designsystem.SettingsPrimaryButton
+import com.shivansh.settings.core.designsystem.SettingsRadii
 import com.shivansh.settings.core.designsystem.SettingsScaffold
+import com.shivansh.settings.core.designsystem.SettingsSecondaryButton
+import com.shivansh.settings.core.designsystem.SettingsSectionFooter
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
+import com.shivansh.settings.core.designsystem.SettingsSelectionRow
+import com.shivansh.settings.core.designsystem.SettingsSpacing
+import com.shivansh.settings.core.designsystem.SettingsTextField
 import com.shivansh.settings.core.domain.ManageIdentityProfileUseCase
 import com.shivansh.settings.core.model.DeviceModelSpec
 import com.shivansh.settings.core.model.IdentityProfile
@@ -185,20 +188,20 @@ fun IdentityCustomizationScreen(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(SettingsRadii.Card),
                 color = ext.warningContainer,
+                border = BorderStroke(SettingsSpacing.Hairline, ext.warningBorder),
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = ext.warningContent,
+                    SettingsIconBadge(
+                        icon = Icons.Rounded.Shield,
+                        backgroundColor = ext.warningContent,
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             text = "In-App Visual Presentation Only",
                             style = MaterialTheme.typography.titleMedium,
@@ -218,27 +221,12 @@ fun IdentityCustomizationScreen(
             SettingsSectionHeader("Select Device Model")
             SettingsGroupedCard {
                 ModelCatalog.models.forEachIndexed { idx, spec ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.selectModel(spec) }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(text = spec.displayName, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                text = "${spec.defaultOsLabel} • ${spec.storageOptions.joinToString(", ")}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = ext.secondaryLabel,
-                            )
-                        }
-                        RadioButton(
-                            selected = state.selectedModel.id == spec.id,
-                            onClick = { viewModel.selectModel(spec) },
-                        )
-                    }
+                    SettingsSelectionRow(
+                        title = spec.displayName,
+                        subtitle = "${spec.defaultOsLabel} • ${spec.storageOptions.joinToString(", ")}",
+                        selected = state.selectedModel.id == spec.id,
+                        onClick = { viewModel.selectModel(spec) },
+                    )
                     if (idx < ModelCatalog.models.lastIndex) {
                         SettingsHairlineDivider(hasLeadingIcon = false)
                     }
@@ -257,14 +245,15 @@ fun IdentityCustomizationScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     state.selectedModel.storageOptions.forEach { option ->
-                        FilterChip(
+                        SettingsPillChip(
+                            label = option,
                             selected = state.selectedStorage == option,
                             onClick = { viewModel.selectStorage(option) },
-                            label = { Text(option) },
                         )
                     }
                 }
             }
+            SettingsSectionFooter("Storage choices are constrained to verified capacities for the selected model.")
         }
 
         item {
@@ -276,33 +265,25 @@ fun IdentityCustomizationScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    OutlinedTextField(
+                    SettingsTextField(
                         value = state.deviceName,
                         onValueChange = viewModel::updateDeviceName,
-                        label = { Text("Custom Device Name") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        label = "Custom Device Name",
                     )
-                    OutlinedTextField(
+                    SettingsTextField(
                         value = state.modelNumberLabel,
                         onValueChange = viewModel::updateModelNumber,
-                        label = { Text("Model Number Label") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        label = "Model Number Label",
                     )
-                    OutlinedTextField(
+                    SettingsTextField(
                         value = state.osDisplayLabel,
                         onValueChange = viewModel::updateOsLabel,
-                        label = { Text("Operating System Display Label") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        label = "Operating System Display Label",
                     )
-                    OutlinedTextField(
+                    SettingsTextField(
                         value = state.softwareVersionLabel,
                         onValueChange = viewModel::updateSoftwareVersion,
-                        label = { Text("Software Version Display Label") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        label = "Software Version Display Label",
                     )
                 }
             }
@@ -310,7 +291,7 @@ fun IdentityCustomizationScreen(
 
         item {
             SettingsSectionHeader("Model Preview")
-            SettingsGroupedCard {
+            SettingsGroupedCard(inset = true) {
                 SettingsInfoRow(
                     label = "Device Name",
                     value = state.deviceName.ifBlank { state.selectedModel.displayName },
@@ -320,13 +301,20 @@ fun IdentityCustomizationScreen(
                 SettingsHairlineDivider()
                 SettingsInfoRow("Model", state.selectedModel.displayName)
                 SettingsHairlineDivider(hasLeadingIcon = false)
-                SettingsInfoRow("Model Number", state.modelNumberLabel.ifBlank { state.selectedModel.defaultModelNumber })
+                SettingsInfoRow(
+                    label = "Model Number",
+                    value = state.modelNumberLabel.ifBlank { state.selectedModel.defaultModelNumber },
+                    monospacedValue = true,
+                )
                 SettingsHairlineDivider(hasLeadingIcon = false)
                 SettingsInfoRow("Storage", state.selectedStorage)
                 SettingsHairlineDivider(hasLeadingIcon = false)
                 SettingsInfoRow("OS", state.osDisplayLabel.ifBlank { state.selectedModel.defaultOsLabel })
                 SettingsHairlineDivider(hasLeadingIcon = false)
-                SettingsInfoRow("Software Version", state.softwareVersionLabel.ifBlank { state.selectedModel.defaultSoftwareVersion })
+                SettingsInfoRow(
+                    label = "Software Version",
+                    value = state.softwareVersionLabel.ifBlank { state.selectedModel.defaultSoftwareVersion },
+                )
             }
         }
 
@@ -336,18 +324,15 @@ fun IdentityCustomizationScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Button(
+                SettingsPrimaryButton(
+                    label = "Save Profile & Close Settings",
                     onClick = { viewModel.saveAndFinish(onSaveAndCloseApp) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Save Profile & Close Settings", fontWeight = FontWeight.SemiBold)
-                }
-                OutlinedButton(
+                )
+                SettingsSecondaryButton(
+                    label = "Reset to Actual Android Device Info",
+                    destructive = true,
                     onClick = { viewModel.resetProfile(onBack) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Reset to Actual Android Device Info")
-                }
+                )
             }
         }
     }

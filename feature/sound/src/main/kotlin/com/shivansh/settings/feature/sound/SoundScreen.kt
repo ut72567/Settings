@@ -8,11 +8,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
@@ -23,19 +18,13 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +42,7 @@ import com.shivansh.settings.core.designsystem.SettingsHairlineDivider
 import com.shivansh.settings.core.designsystem.SettingsNavigationRow
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
+import com.shivansh.settings.core.designsystem.SettingsSelectionRow
 import com.shivansh.settings.core.designsystem.SettingsSliderRow
 import com.shivansh.settings.core.designsystem.SettingsToggleRow
 import com.shivansh.settings.core.model.CapabilityId
@@ -232,20 +222,11 @@ fun SoundScreen(
                     SettingsSectionHeader("Ringer Mode")
                     SettingsGroupedCard {
                         RingerModeOption.entries.forEachIndexed { idx, option ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { viewModel.setRingerMode(option) }
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(text = option.label, style = MaterialTheme.typography.bodyLarge)
-                                RadioButton(
-                                    selected = sound.ringerMode == option,
-                                    onClick = { viewModel.setRingerMode(option) },
-                                )
-                            }
+                            SettingsSelectionRow(
+                                title = option.label,
+                                selected = sound.ringerMode == option,
+                                onClick = { viewModel.setRingerMode(option) },
+                            )
                             if (idx < RingerModeOption.entries.lastIndex) {
                                 SettingsHairlineDivider(hasLeadingIcon = false)
                             }

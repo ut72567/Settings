@@ -12,7 +12,6 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import com.shivansh.settings.core.designsystem.SettingsGroupedCard
 import com.shivansh.settings.core.designsystem.SettingsHairlineDivider
 import com.shivansh.settings.core.designsystem.SettingsInfoRow
 import com.shivansh.settings.core.designsystem.SettingsNavigationRow
+import com.shivansh.settings.core.designsystem.SettingsProgressBar
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSectionHeader
 import com.shivansh.settings.core.model.AppBatteryUsageItem
@@ -148,10 +148,9 @@ fun BatteryScreen(
                                     color = ext.secondaryLabel,
                                 )
                             }
-                            LinearProgressIndicator(
-                                progress = { (info.levelPercent / 100f).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = if (info.isPowerSaveMode) SettingsColors.Orange else SettingsColors.Green,
+                            SettingsProgressBar(
+                                progress = (info.levelPercent / 100f).coerceIn(0f, 1f),
+                                color = if (info.isPowerSaveMode) SettingsColors.Orange else ext.switchOnTrack,
                             )
                         }
                     }
