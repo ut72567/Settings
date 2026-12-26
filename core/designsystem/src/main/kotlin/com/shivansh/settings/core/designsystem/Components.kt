@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -67,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -89,22 +91,25 @@ fun SettingsScaffold(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    showLargeTitle: Boolean = onBack == null,
+    showCompactTitleImmediately: Boolean = !showLargeTitle,
     content: LazyListScope.() -> Unit,
 ) {
     val ext = LocalSettingsExtendedColors.current
     val listState = rememberLazyListState()
-    val showCompactTitle by remember {
+    val scrolledPastTop by remember {
         derivedStateOf {
-            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 64
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48
         }
     }
+    val displayCompactTitle = showCompactTitleImmediately || scrolledPastTop
     val navBg by animateColorAsState(
-        targetValue = if (showCompactTitle) {
-            ext.cardSurface.copy(alpha = if (ext.isDark) 0.94f else 0.96f)
+        targetValue = if (scrolledPastTop) {
+            ext.cardSurface.copy(alpha = if (ext.isDark) 0.92f else 0.96f)
         } else {
             ext.groupedBackground
         },
-        animationSpec = tween(durationMillis = 180),
+        animationSpec = tween(durationMillis = 160),
         label = "navBarBackground",
     )
 
@@ -114,44 +119,41 @@ fun SettingsScaffold(
             .background(ext.groupedBackground)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        // Refined compact navigation bar
+        // Minimal iOS-inspired navigation bar with circular glass back control
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
                 .background(navBg)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 12.dp),
         ) {
             if (onBack != null) {
-                Row(
+                Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onBack)
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(ext.glassButtonBg)
+                        .border(SettingsSpacing.Hairline, ext.glassButtonBorder, CircleShape)
+                        .clickable(onClick = onBack),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                         contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
-                    )
-                    Text(
-                        text = "Back",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
 
             androidx.compose.animation.AnimatedVisibility(
-                visible = showCompactTitle,
-                enter = fadeIn(tween(150)),
-                exit = fadeOut(tween(120)),
+                visible = displayCompactTitle,
+                enter = fadeIn(tween(140)),
+                exit = fadeOut(tween(110)),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 88.dp),
+                    .padding(horizontal = 56.dp),
             ) {
                 Text(
                     text = title,
@@ -159,6 +161,7 @@ fun SettingsScaffold(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
+                    modifier = if (!showLargeTitle) Modifier.semantics { heading() } else Modifier,
                 )
             }
 
@@ -169,7 +172,7 @@ fun SettingsScaffold(
             )
         }
 
-        if (showCompactTitle) {
+        if (scrolledPastTop) {
             HorizontalDivider(
                 thickness = SettingsSpacing.Hairline,
                 color = ext.hairlineDivider,
@@ -191,23 +194,90 @@ fun SettingsScaffold(
                 contentPadding = PaddingValues(
                     start = SettingsSpacing.ScreenHorizontal,
                     end = SettingsSpacing.ScreenHorizontal,
-                    top = 4.dp,
-                    bottom = 32.dp,
+                    top = if (showLargeTitle) 2.dp else 10.dp,
+                    bottom = 36.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(SettingsSpacing.SectionGap),
+                verticalArrangement = Arrangement.spacedBy(SettingsSpacing.GroupGap),
             ) {
-                item(key = "__large_title__") {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .padding(start = 4.dp, top = 2.dp, bottom = 2.dp)
-                            .semantics { heading() },
-                    )
+                if (showLargeTitle) {
+                    item(key = "__large_title__") {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.displaySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .padding(start = 2.dp, top = 0.dp, bottom = 0.dp)
+                                .semantics { heading() },
+                        )
+                    }
                 }
                 content()
             }
+        }
+    }
+}
+
+/**
+ * Rounded category overview card inspired by the iOS 26 General header card:
+ * centered squircle glyph, bold category title, and concise description.
+ */
+@Composable
+fun SettingsCategoryHeroCard(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    accentColor: Color? = null,
+    modifier: Modifier = Modifier,
+) {
+    val ext = LocalSettingsExtendedColors.current
+    val badgeBg = accentColor ?: if (ext.isDark) Color(0xFF3A3A3C) else Color(0xFFD1D1D6)
+    val badgeFg = if (accentColor != null || ext.isDark) Color.White else Color(0xFF1C1C1E)
+    SettingsGroupedCard(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                badgeBg.copy(alpha = 0.95f),
+                                badgeBg.copy(alpha = 0.72f),
+                            ),
+                        ),
+                    )
+                    .border(SettingsSpacing.Hairline, ext.glassButtonBorder, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = badgeFg,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ext.secondaryLabel,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -222,7 +292,7 @@ fun SettingsSectionHeader(
         style = MaterialTheme.typography.labelMedium,
         color = LocalSettingsExtendedColors.current.secondaryLabel,
         modifier = modifier
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp)
             .semantics { heading() },
     )
 }
@@ -236,7 +306,7 @@ fun SettingsSectionFooter(
         text = text,
         style = MaterialTheme.typography.bodyMedium.copy(
             fontSize = 12.5.sp,
-            lineHeight = 17.5.sp,
+            lineHeight = 17.sp,
         ),
         color = LocalSettingsExtendedColors.current.secondaryLabel,
         modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 2.dp),
@@ -254,7 +324,7 @@ fun SettingsGroupedCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(SettingsRadii.Card),
         color = if (inset) ext.insetCardSurface else ext.cardSurface,
-        border = BorderStroke(SettingsSpacing.Hairline, ext.cardBorder),
+        border = if (inset) BorderStroke(SettingsSpacing.Hairline, ext.hairlineDivider) else null,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
@@ -275,25 +345,43 @@ fun SettingsHairlineDivider(
     )
 }
 
+/**
+ * Crisp 29x29dp rounded squircle icon matching the reference screenshots:
+ * solid vibrant fill with white glyph on the Home list, or optional neutral
+ * glass fill for secondary grouped screens (like General).
+ */
 @Composable
 fun SettingsIconBadge(
     icon: ImageVector,
     backgroundColor: Color,
     contentDescription: String? = null,
+    neutral: Boolean = false,
 ) {
     val ext = LocalSettingsExtendedColors.current
-    val containerTint = backgroundColor.copy(alpha = if (ext.isDark) 0.22f else 0.12f)
+    val fill = if (neutral) ext.neutralIconBg else backgroundColor
+    val fg = if (neutral) ext.neutralIconFg else Color.White
     Box(
         modifier = Modifier
             .size(SettingsSpacing.IconContainer)
             .clip(RoundedCornerShape(SettingsSpacing.IconCorner))
-            .background(containerTint),
+            .background(fill)
+            .then(
+                if (neutral) {
+                    Modifier.border(
+                        SettingsSpacing.Hairline,
+                        ext.glassButtonBorder,
+                        RoundedCornerShape(SettingsSpacing.IconCorner),
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = backgroundColor,
+            tint = fg,
             modifier = Modifier.size(SettingsSpacing.IconGlyph),
         )
     }
@@ -308,16 +396,18 @@ fun SettingsNavigationRow(
     iconColor: Color = SettingsColors.Blue,
     capabilityState: CapabilityState? = null,
     destructive: Boolean = false,
+    neutralIcon: Boolean = false,
     onClick: () -> Unit,
 ) {
     val ext = LocalSettingsExtendedColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = SettingsSpacing.RowMinHeight)
             .clickable(onClick = onClick)
             .padding(
                 horizontal = SettingsSpacing.RowHorizontal,
-                vertical = SettingsSpacing.RowVertical,
+                vertical = if (subtitle.isNullOrBlank()) 9.dp else SettingsSpacing.RowVertical,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -325,6 +415,7 @@ fun SettingsNavigationRow(
             SettingsIconBadge(
                 icon = icon,
                 backgroundColor = if (destructive) SettingsColors.Red else iconColor,
+                neutral = neutralIcon && !destructive,
             )
             Spacer(modifier = Modifier.width(SettingsSpacing.IconToText))
         }
@@ -336,7 +427,7 @@ fun SettingsNavigationRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (destructive) SettingsColors.Red else MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                maxLines = if (subtitle.isNullOrBlank()) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) {
@@ -356,12 +447,15 @@ fun SettingsNavigationRow(
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 15.5.sp,
+                    fontFeatureSettings = "tnum",
+                ),
                 color = ext.secondaryLabel,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End,
-                modifier = Modifier.widthIn(max = 128.dp),
+                modifier = Modifier.widthIn(max = 136.dp),
             )
         }
         Spacer(modifier = Modifier.width(4.dp))
@@ -389,10 +483,11 @@ fun SettingsInfoRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 44.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(
                 horizontal = SettingsSpacing.RowHorizontal,
-                vertical = 11.5.dp,
+                vertical = if (subtitle.isNullOrBlank()) 10.dp else 11.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -419,11 +514,11 @@ fun SettingsInfoRow(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontSize = if (monospacedValue) 12.5.sp else 14.5.sp,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontSize = if (monospacedValue) 13.sp else 15.5.sp,
                 fontFamily = if (monospacedValue) FontFamily.Monospace else FontFamily.Default,
                 fontFeatureSettings = "tnum",
             ),
@@ -431,7 +526,7 @@ fun SettingsInfoRow(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(max = 196.dp),
+            modifier = Modifier.widthIn(max = 200.dp),
         )
     }
 }
@@ -447,10 +542,11 @@ fun SettingsSelectionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 44.dp)
             .clickable(onClick = onClick)
             .padding(
                 horizontal = SettingsSpacing.RowHorizontal,
-                vertical = 12.dp,
+                vertical = if (subtitle.isNullOrBlank()) 10.dp else 11.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -476,7 +572,7 @@ fun SettingsSelectionRow(
         Spacer(modifier = Modifier.width(12.dp))
         AnimatedVisibility(
             visible = selected,
-            enter = fadeIn(tween(150)),
+            enter = fadeIn(tween(140)),
             exit = fadeOut(tween(100)),
         ) {
             Icon(
@@ -518,7 +614,7 @@ fun SettingsSwitch(
 
     Box(
         modifier = modifier
-            .size(width = 50.dp, height = 30.dp)
+            .size(width = 51.dp, height = 31.dp)
             .clip(RoundedCornerShape(SettingsRadii.Pill))
             .background(trackColor)
             .toggleable(
@@ -534,7 +630,7 @@ fun SettingsSwitch(
         Box(
             modifier = Modifier
                 .offset(x = thumbOffset)
-                .size(26.dp)
+                .size(27.dp)
                 .shadow(
                     elevation = if (enabled) 2.dp else 0.dp,
                     shape = CircleShape,
@@ -560,10 +656,11 @@ fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = SettingsSpacing.RowMinHeight)
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(
                 horizontal = SettingsSpacing.RowHorizontal,
-                vertical = 10.dp,
+                vertical = if (subtitle.isNullOrBlank()) 8.dp else 10.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -618,8 +715,8 @@ fun SettingsSliderRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = SettingsSpacing.RowHorizontal, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(horizontal = SettingsSpacing.RowHorizontal, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -651,7 +748,7 @@ fun SettingsSliderRow(
             thumb = {
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
+                        .size(24.dp)
                         .shadow(2.dp, CircleShape, clip = false)
                         .clip(CircleShape)
                         .background(Color.White)
@@ -681,17 +778,21 @@ fun SettingsSegmentedControl(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(36.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(ext.searchBackground)
+            .height(34.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (ext.isDark) Color(0xFF1C1C1E) else Color(0xFFE3E3E8))
             .padding(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEachIndexed { index, label ->
             val selected = index == selectedIndex
             val bg by animateColorAsState(
-                targetValue = if (selected) ext.cardSurface else Color.Transparent,
-                animationSpec = tween(160),
+                targetValue = if (selected) {
+                    if (ext.isDark) Color(0xFF636366) else Color.White
+                } else {
+                    Color.Transparent
+                },
+                animationSpec = tween(150),
                 label = "segmentBg",
             )
             Box(
@@ -700,12 +801,12 @@ fun SettingsSegmentedControl(
                     .fillMaxHeight()
                     .then(
                         if (selected) {
-                            Modifier.shadow(1.5.dp, RoundedCornerShape(8.dp), clip = false)
+                            Modifier.shadow(1.dp, RoundedCornerShape(7.dp), clip = false)
                         } else {
                             Modifier
                         },
                     )
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(7.dp))
                     .background(bg)
                     .clickable { onSelected(index) },
                 contentAlignment = Alignment.Center,
@@ -714,6 +815,7 @@ fun SettingsSegmentedControl(
                     text = label,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        fontSize = 13.5.sp,
                     ),
                     color = if (selected) MaterialTheme.colorScheme.onSurface else ext.secondaryLabel,
                     maxLines = 1,
@@ -733,13 +835,13 @@ fun SettingsPillChip(
 ) {
     val ext = LocalSettingsExtendedColors.current
     val bg by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else ext.searchBackground,
-        animationSpec = tween(160),
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else ext.neutralIconBg,
+        animationSpec = tween(150),
         label = "chipBg",
     )
     val fg by animateColorAsState(
         targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
-        animationSpec = tween(160),
+        animationSpec = tween(150),
         label = "chipFg",
     )
     Box(
@@ -837,12 +939,11 @@ fun SettingsSecondaryButton(
             .clickable(enabled = enabled, onClick = onClick),
         shape = RoundedCornerShape(SettingsRadii.Button),
         color = ext.cardSurface,
-        border = BorderStroke(SettingsSpacing.Hairline, ext.cardBorder),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal),
                 color = if (enabled) textColor else ext.secondaryLabel,
             )
         }
@@ -872,7 +973,7 @@ fun SettingsTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(ext.searchBackground)
+                .background(if (ext.isDark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             BasicTextField(
@@ -896,8 +997,8 @@ fun CapabilityPill(state: CapabilityState) {
         CapabilityState.AVAILABLE -> Triple("Ready", ext.successContainer, ext.successContent)
         CapabilityState.PERMISSION_REQUIRED -> Triple("Permission", ext.warningContainer, ext.warningContent)
         CapabilityState.PRIVILEGED_REQUIRED -> Triple("System", ext.warningContainer, ext.warningContent)
-        CapabilityState.UNSUPPORTED -> Triple("Unsupported", ext.searchBackground, ext.secondaryLabel)
-        CapabilityState.UNAVAILABLE -> Triple("Unavailable", ext.searchBackground, ext.secondaryLabel)
+        CapabilityState.UNSUPPORTED -> Triple("Unsupported", ext.neutralIconBg, ext.secondaryLabel)
+        CapabilityState.UNAVAILABLE -> Triple("Unavailable", ext.neutralIconBg, ext.secondaryLabel)
     }
     Box(
         modifier = Modifier
@@ -928,15 +1029,12 @@ fun CapabilityBanner(
         CapabilityState.PRIVILEGED_REQUIRED -> Icons.Rounded.Lock
         else -> Icons.Rounded.Info
     }
-    val accentColor = if (isWarning) ext.warningContent else ext.secondaryLabel
+    val accentColor = if (isWarning) SettingsColors.Orange else SettingsColors.Slate
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(SettingsRadii.Card),
         color = if (isWarning) ext.warningContainer else ext.cardSurface,
-        border = BorderStroke(
-            SettingsSpacing.Hairline,
-            if (isWarning) ext.warningBorder else ext.cardBorder,
-        ),
+        border = if (isWarning) BorderStroke(SettingsSpacing.Hairline, ext.warningBorder) else null,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -964,14 +1062,14 @@ fun CapabilityBanner(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(SettingsRadii.Pill))
-                        .background(accentColor.copy(alpha = if (ext.isDark) 0.2f else 0.12f))
+                        .background(accentColor.copy(alpha = if (ext.isDark) 0.24f else 0.14f))
                         .clickable(onClick = onAction)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
                         text = actionLabel ?: status.actionHint ?: "Resolve",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = accentColor,
+                        color = if (isWarning) ext.warningContent else MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -1004,7 +1102,7 @@ fun SettingsSearchBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -1018,7 +1116,7 @@ fun SettingsSearchBar(
                     if (query.isEmpty()) {
                         Text(
                             text = placeholder,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp),
                             color = ext.secondaryLabel,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1030,7 +1128,7 @@ fun SettingsSearchBar(
                             onValueChange = onQueryChange,
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = 15.sp,
+                                fontSize = 15.5.sp,
                                 color = MaterialTheme.colorScheme.onSurface,
                             ),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -1171,7 +1269,7 @@ fun SettingsConfirmationDialog(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(SettingsRadii.Dialog),
             color = ext.cardSurface,
-            border = BorderStroke(SettingsSpacing.Hairline, ext.cardBorder),
+            border = BorderStroke(SettingsSpacing.Hairline, ext.hairlineDivider),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Column(

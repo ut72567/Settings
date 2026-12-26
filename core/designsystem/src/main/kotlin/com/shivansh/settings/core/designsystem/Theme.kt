@@ -22,70 +22,77 @@ import com.shivansh.settings.core.model.ThemeModeOption
 
 object SettingsSpacing {
     val ScreenHorizontal = 16.dp
-    val SectionTop = 10.dp
-    val SectionGap = 16.dp
+    val GroupGap = 20.dp
     val RowHorizontal = 16.dp
-    val RowVertical = 12.dp
-    val IconContainer = 28.dp
+    val RowVertical = 11.dp
+    val RowMinHeight = 46.dp
+    val IconContainer = 29.dp
     val IconGlyph = 17.dp
-    val IconCorner = 8.dp
-    val IconToText = 12.dp
-    val DividerInsetWithIcon = 56.dp
+    val IconCorner = 7.dp
+    val IconToText = 14.dp
+    val DividerInsetWithIcon = 59.dp
     val DividerInsetPlain = 16.dp
     val Hairline = 0.5.dp
 }
 
 object SettingsRadii {
-    val Card = 18.dp
-    val Search = 12.dp
+    val Card = 20.dp
+    val Search = 18.dp
     val Button = 14.dp
-    val Dialog = 20.dp
+    val Dialog = 22.dp
     val Pill = 999.dp
 }
 
 object SettingsColors {
-    // Light palette
+    // Light palette matching iPhone Settings light mode
     val LightBackground = Color(0xFFF2F2F7)
     val LightSurface = Color(0xFFFFFFFF)
-    val LightInsetSurface = Color(0xFFF7F7FA)
-    val LightSurfaceVariant = Color(0xFFE9E9EE)
-    val LightSearchBackground = Color(0xFFE5E5EC)
-    val LightDivider = Color(0x26000000)
-    val LightCardBorder = Color(0x0D000000)
+    val LightInsetSurface = Color(0xFFFAFAFC)
+    val LightSurfaceVariant = Color(0xFFE5E5EA)
+    val LightSearchBackground = Color(0xFFE3E3E8)
+    val LightDivider = Color(0xFFC6C6C8)
+    val LightCardBorder = Color(0x0A000000)
     val LightPrimary = Color(0xFF007AFF)
-    val LightOnSurface = Color(0xFF111113)
-    val LightSecondaryText = Color(0xFF636369)
-    val LightTertiaryText = Color(0xFF9A9AA1)
-    val LightSwitchOff = Color(0xFFE3E3E8)
+    val LightOnSurface = Color(0xFF000000)
+    val LightSecondaryText = Color(0xFF8E8E93)
+    val LightTertiaryText = Color(0xFFC7C7CC)
+    val LightSwitchOff = Color(0xFFE9E9EB)
+    val LightGlassButton = Color(0xE6FFFFFF)
+    val LightGlassBorder = Color(0x18000000)
 
-    // Dark palette (OLED-true grouped depth)
+    // Dark palette matching reference screenshots (pure OLED black + #1C1C1E cards)
     val DarkBackground = Color(0xFF000000)
     val DarkSurface = Color(0xFF1C1C1E)
-    val DarkInsetSurface = Color(0xFF141416)
+    val DarkInsetSurface = Color(0xFF151517)
     val DarkSurfaceVariant = Color(0xFF2C2C2E)
-    val DarkSearchBackground = Color(0xFF1F1F22)
-    val DarkDivider = Color(0x33FFFFFF)
+    val DarkSearchBackground = Color(0xFF1C1C1E)
+    val DarkDivider = Color(0xFF38383A)
     val DarkCardBorder = Color(0x14FFFFFF)
     val DarkPrimary = Color(0xFF0A84FF)
-    val DarkOnSurface = Color(0xFFF5F5F7)
-    val DarkSecondaryText = Color(0xFF98989F)
-    val DarkTertiaryText = Color(0xFF636366)
+    val DarkOnSurface = Color(0xFFFFFFFF)
+    val DarkSecondaryText = Color(0xFF8E8E93)
+    val DarkTertiaryText = Color(0xFF5A5A5E)
     val DarkSwitchOff = Color(0xFF39393D)
+    val DarkGlassButton = Color(0xCC242426)
+    val DarkGlassBorder = Color(0x28FFFFFF)
 
-    // Restrained accent palette for tonal glyph containers & semantic highlights
+    // Authentic solid iOS Settings squircle icon colors (white glyph inside)
     val Blue = Color(0xFF007AFF)
     val Indigo = Color(0xFF5856D6)
-    val Purple = Color(0xFF9D4EDD)
-    val Pink = Color(0xFFE83E6B)
-    val Red = Color(0xFFE5484D)
-    val Orange = Color(0xFFE67E22)
-    val Amber = Color(0xFFC98A00)
-    val Green = Color(0xFF248A3D)
+    val Purple = Color(0xFFAF52DE)
+    val Pink = Color(0xFFFF2D55)
+    val Red = Color(0xFFFF3B30)
+    val Orange = Color(0xFFFF9500)
+    val Amber = Color(0xFFFFCC00)
+    val Green = Color(0xFF34C759)
     val SwitchGreen = Color(0xFF34C759)
     val SwitchGreenDark = Color(0xFF30D158)
-    val Teal = Color(0xFF0E8FA3)
-    val Cyan = Color(0xFF1485B8)
-    val Slate = Color(0xFF6E6E73)
+    val Teal = Color(0xFF30B0C7)
+    val Cyan = Color(0xFF32ADE6)
+    val Slate = Color(0xFF8E8E93)
+    val Graphite = Color(0xFF636366)
+    val NeutralIconDark = Color(0xFF2C2C2E)
+    val NeutralIconLight = Color(0xFFE5E5EA)
 }
 
 data class SettingsExtendedColors(
@@ -100,6 +107,10 @@ data class SettingsExtendedColors(
     val tertiaryLabel: Color,
     val switchOffTrack: Color,
     val switchOnTrack: Color,
+    val glassButtonBg: Color,
+    val glassButtonBorder: Color,
+    val neutralIconBg: Color,
+    val neutralIconFg: Color,
     val warningContainer: Color,
     val warningBorder: Color,
     val warningContent: Color,
@@ -120,12 +131,16 @@ private val LightExtendedColors = SettingsExtendedColors(
     tertiaryLabel = SettingsColors.LightTertiaryText,
     switchOffTrack = SettingsColors.LightSwitchOff,
     switchOnTrack = SettingsColors.SwitchGreen,
-    warningContainer = Color(0xFFFFF8EC),
+    glassButtonBg = SettingsColors.LightGlassButton,
+    glassButtonBorder = SettingsColors.LightGlassBorder,
+    neutralIconBg = SettingsColors.NeutralIconLight,
+    neutralIconFg = Color(0xFF1C1C1E),
+    warningContainer = Color(0xFFFFF7E8),
     warningBorder = Color(0x28D97706),
     warningContent = Color(0xFF9A5200),
-    successContainer = Color(0xFFEAF7EE),
-    successContent = Color(0xFF1A7A34),
-    accentTonalContainer = Color(0x18007AFF),
+    successContainer = Color(0xFFE9F8EE),
+    successContent = Color(0xFF1A7F37),
+    accentTonalContainer = Color(0xFF007AFF),
 )
 
 private val DarkExtendedColors = SettingsExtendedColors(
@@ -140,12 +155,16 @@ private val DarkExtendedColors = SettingsExtendedColors(
     tertiaryLabel = SettingsColors.DarkTertiaryText,
     switchOffTrack = SettingsColors.DarkSwitchOff,
     switchOnTrack = SettingsColors.SwitchGreenDark,
-    warningContainer = Color(0xFF281D0D),
+    glassButtonBg = SettingsColors.DarkGlassButton,
+    glassButtonBorder = SettingsColors.DarkGlassBorder,
+    neutralIconBg = SettingsColors.NeutralIconDark,
+    neutralIconFg = Color(0xFFFFFFFF),
+    warningContainer = Color(0xFF261C0E),
     warningBorder = Color(0x38FFB74D),
     warningContent = Color(0xFFFFC166),
     successContainer = Color(0xFF112618),
-    successContent = Color(0xFF5AD674),
-    accentTonalContainer = Color(0x290A84FF),
+    successContent = Color(0xFF4CD964),
+    accentTonalContainer = Color(0xFF0A84FF),
 )
 
 val LocalSettingsExtendedColors = staticCompositionLocalOf { LightExtendedColors }
@@ -189,19 +208,19 @@ private val SettingsTypography = Typography(
         fontSize = 34.sp,
         lineHeight = 40.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.8).sp,
+        letterSpacing = (-0.7).sp,
     ),
     headlineLarge = TextStyle(
         fontSize = 32.sp,
         lineHeight = 38.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.7).sp,
+        letterSpacing = (-0.6).sp,
     ),
     titleLarge = TextStyle(
         fontSize = 17.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.3).sp,
+        letterSpacing = (-0.25).sp,
     ),
     titleMedium = TextStyle(
         fontSize = 16.sp,
@@ -210,34 +229,34 @@ private val SettingsTypography = Typography(
         letterSpacing = (-0.2).sp,
     ),
     bodyLarge = TextStyle(
-        fontSize = 16.sp,
+        fontSize = 16.5.sp,
         lineHeight = 21.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = (-0.15).sp,
+        letterSpacing = (-0.2).sp,
     ),
     bodyMedium = TextStyle(
-        fontSize = 13.5.sp,
-        lineHeight = 18.5.sp,
+        fontSize = 14.sp,
+        lineHeight = 19.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = (-0.05).sp,
+        letterSpacing = (-0.1).sp,
     ),
     labelLarge = TextStyle(
-        fontSize = 15.sp,
+        fontSize = 16.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.1).sp,
+        letterSpacing = (-0.15).sp,
     ),
     labelMedium = TextStyle(
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.55.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.4.sp,
     ),
     labelSmall = TextStyle(
-        fontSize = 11.5.sp,
-        lineHeight = 15.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = 0.1.sp,
+        letterSpacing = 0.05.sp,
     ),
 )
 

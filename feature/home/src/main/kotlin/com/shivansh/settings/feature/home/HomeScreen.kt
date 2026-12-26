@@ -36,8 +36,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,8 +58,6 @@ import com.shivansh.settings.core.designsystem.SettingsNavigationRow
 import com.shivansh.settings.core.designsystem.SettingsRadii
 import com.shivansh.settings.core.designsystem.SettingsScaffold
 import com.shivansh.settings.core.designsystem.SettingsSearchBar
-import com.shivansh.settings.core.designsystem.SettingsSectionFooter
-import com.shivansh.settings.core.designsystem.SettingsSectionHeader
 import com.shivansh.settings.core.model.SettingsCategory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -195,12 +195,12 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onCategoryClick(SettingsCategory.ABOUT) }
-                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(50.dp)
+                            .size(56.dp)
                             .clip(CircleShape)
                             .background(ext.accentTonalContainer),
                         contentAlignment = Alignment.Center,
@@ -208,14 +208,14 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Rounded.PhoneAndroid,
                             contentDescription = "About Device",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(26.dp),
+                            tint = Color.White,
+                            modifier = Modifier.size(30.dp),
                         )
                     }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -223,7 +223,7 @@ fun HomeScreen(
                         ) {
                             Text(
                                 text = state.deviceDisplayName,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -245,10 +245,10 @@ fun HomeScreen(
                             }
                         }
                         Text(
-                            text = state.deviceOsSummary.ifBlank { "Device identity and system details" },
+                            text = state.deviceOsSummary.ifBlank { "Device identity, OS & specs" },
                             style = MaterialTheme.typography.bodyMedium,
                             color = ext.secondaryLabel,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -257,136 +257,118 @@ fun HomeScreen(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                         contentDescription = null,
                         tint = ext.tertiaryLabel,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
         }
 
+        // Group 1: Connectivity & Power (matches ref1/ref3 top group — single-line, no headers)
         item {
-            SettingsSectionHeader("Connectivity")
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "Connectivity",
-                    subtitle = "Wi-Fi, Bluetooth, mobile network, VPN and diagnostics",
                     value = state.connectivitySummary,
                     icon = Icons.Rounded.Wifi,
                     iconColor = SettingsColors.Blue,
                     onClick = { onCategoryClick(SettingsCategory.CONNECTIVITY) },
                 )
-            }
-        }
-
-        item {
-            SettingsSectionHeader("Display & Audio")
-            SettingsGroupedCard {
-                SettingsNavigationRow(
-                    title = "Display & Appearance",
-                    subtitle = "Brightness, appearance, scaling and refresh rate",
-                    value = state.displaySummary,
-                    icon = Icons.Rounded.Brightness6,
-                    iconColor = SettingsColors.Indigo,
-                    onClick = { onCategoryClick(SettingsCategory.DISPLAY) },
-                )
                 SettingsHairlineDivider()
-                SettingsNavigationRow(
-                    title = "Sound & Haptics",
-                    subtitle = "Volumes, ringtones, haptics and Do Not Disturb",
-                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                    iconColor = SettingsColors.Pink,
-                    onClick = { onCategoryClick(SettingsCategory.SOUND) },
-                )
-                SettingsHairlineDivider()
-                SettingsNavigationRow(
-                    title = "Notifications & Focus",
-                    subtitle = "App alerts, channels and focus profiles",
-                    icon = Icons.Rounded.Notifications,
-                    iconColor = SettingsColors.Red,
-                    onClick = { onCategoryClick(SettingsCategory.NOTIFICATIONS) },
-                )
-            }
-        }
-
-        item {
-            SettingsSectionHeader("Device & Resources")
-            SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "Battery",
-                    subtitle = "Charging status, health and power saver",
                     value = state.batterySummary,
                     icon = Icons.Rounded.BatteryChargingFull,
                     iconColor = SettingsColors.Green,
                     onClick = { onCategoryClick(SettingsCategory.BATTERY) },
                 )
-                SettingsHairlineDivider()
-                SettingsNavigationRow(
-                    title = "Storage",
-                    subtitle = "Volumes, breakdown and cleanup advisor",
-                    value = state.storageSummary,
-                    icon = Icons.Rounded.Storage,
-                    iconColor = SettingsColors.Orange,
-                    onClick = { onCategoryClick(SettingsCategory.STORAGE) },
-                )
-                SettingsHairlineDivider()
-                SettingsNavigationRow(
-                    title = "Applications",
-                    subtitle = "Installed apps, permissions and storage usage",
-                    icon = Icons.Rounded.Apps,
-                    iconColor = SettingsColors.Teal,
-                    onClick = { onCategoryClick(SettingsCategory.APPLICATIONS) },
-                )
             }
         }
 
+        // Group 2: General, Accessibility, Display, Storage & About (matches ref3/ref4 main group)
         item {
-            SettingsSectionHeader("Privacy & Access")
-            SettingsGroupedCard {
-                SettingsNavigationRow(
-                    title = "Privacy",
-                    subtitle = "Permission overview and Privacy Dashboard",
-                    icon = Icons.Rounded.PrivacyTip,
-                    iconColor = SettingsColors.Cyan,
-                    onClick = { onCategoryClick(SettingsCategory.PRIVACY) },
-                )
-                SettingsHairlineDivider()
-                SettingsNavigationRow(
-                    title = "Security",
-                    subtitle = "Screen lock, biometrics, encryption and admins",
-                    icon = Icons.Rounded.Lock,
-                    iconColor = SettingsColors.Slate,
-                    onClick = { onCategoryClick(SettingsCategory.SECURITY) },
-                )
-                SettingsHairlineDivider()
-                SettingsNavigationRow(
-                    title = "Accessibility",
-                    subtitle = "TalkBack, captions, display scaling and services",
-                    icon = Icons.Rounded.AccessibilityNew,
-                    iconColor = SettingsColors.Blue,
-                    onClick = { onCategoryClick(SettingsCategory.ACCESSIBILITY) },
-                )
-            }
-        }
-
-        item {
-            SettingsSectionHeader("System")
             SettingsGroupedCard {
                 SettingsNavigationRow(
                     title = "General",
-                    subtitle = "Language, date and time, defaults and developer info",
                     icon = Icons.Rounded.Settings,
                     iconColor = SettingsColors.Slate,
                     onClick = { onCategoryClick(SettingsCategory.GENERAL) },
                 )
                 SettingsHairlineDivider()
                 SettingsNavigationRow(
+                    title = "Accessibility",
+                    icon = Icons.Rounded.AccessibilityNew,
+                    iconColor = SettingsColors.Blue,
+                    onClick = { onCategoryClick(SettingsCategory.ACCESSIBILITY) },
+                )
+                SettingsHairlineDivider()
+                SettingsNavigationRow(
+                    title = "Display & Appearance",
+                    value = state.displaySummary,
+                    icon = Icons.Rounded.Brightness6,
+                    iconColor = SettingsColors.Blue,
+                    onClick = { onCategoryClick(SettingsCategory.DISPLAY) },
+                )
+                SettingsHairlineDivider()
+                SettingsNavigationRow(
+                    title = "Storage",
+                    value = state.storageSummary,
+                    icon = Icons.Rounded.Storage,
+                    iconColor = SettingsColors.Graphite,
+                    onClick = { onCategoryClick(SettingsCategory.STORAGE) },
+                )
+                SettingsHairlineDivider()
+                SettingsNavigationRow(
                     title = "About Device",
-                    subtitle = "Device identity, OS version, build and hardware specs",
                     icon = Icons.Rounded.Info,
-                    iconColor = SettingsColors.Purple,
+                    iconColor = SettingsColors.Slate,
                     onClick = { onCategoryClick(SettingsCategory.ABOUT) },
                 )
             }
-            SettingsSectionFooter("Device controls adapt automatically to Android permissions and system capabilities.")
+        }
+
+        // Group 3: Notifications & Sound (matches ref4 second group)
+        item {
+            SettingsGroupedCard {
+                SettingsNavigationRow(
+                    title = "Notifications & Focus",
+                    icon = Icons.Rounded.Notifications,
+                    iconColor = SettingsColors.Red,
+                    onClick = { onCategoryClick(SettingsCategory.NOTIFICATIONS) },
+                )
+                SettingsHairlineDivider()
+                SettingsNavigationRow(
+                    title = "Sound & Haptics",
+                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                    iconColor = SettingsColors.Pink,
+                    onClick = { onCategoryClick(SettingsCategory.SOUND) },
+                )
+            }
+        }
+
+        // Group 4: Privacy, Security & Applications (matches ref4 third group)
+        item {
+            SettingsGroupedCard {
+                SettingsNavigationRow(
+                    title = "Privacy",
+                    icon = Icons.Rounded.PrivacyTip,
+                    iconColor = SettingsColors.Blue,
+                    onClick = { onCategoryClick(SettingsCategory.PRIVACY) },
+                )
+                SettingsHairlineDivider()
+                SettingsNavigationRow(
+                    title = "Security",
+                    icon = Icons.Rounded.Lock,
+                    iconColor = SettingsColors.Green,
+                    onClick = { onCategoryClick(SettingsCategory.SECURITY) },
+                )
+                SettingsHairlineDivider()
+                SettingsNavigationRow(
+                    title = "Applications",
+                    icon = Icons.Rounded.Apps,
+                    iconColor = SettingsColors.Indigo,
+                    onClick = { onCategoryClick(SettingsCategory.APPLICATIONS) },
+                )
+            }
         }
     }
 }

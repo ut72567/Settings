@@ -12,12 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -136,6 +132,7 @@ fun AboutScreen(
     SettingsScaffold(
         title = "About Device",
         onBack = onBack,
+        showLargeTitle = false,
         actions = {
             IconButton(onClick = viewModel::refresh) {
                 Icon(
@@ -153,71 +150,45 @@ fun AboutScreen(
                 val pres = current.data
                 val real = pres.realHardwareInfo
 
-                // Hero identity summary card
+                // Clean icon-less key-value identity card matching the iPhone About reference
                 item {
                     SettingsGroupedCard {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 22.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(58.dp)
-                                    .clip(CircleShape)
-                                    .background(ext.accentTonalContainer),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PhoneAndroid,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(30.dp),
-                                )
-                            }
-                            Text(
-                                text = pres.displayDeviceName,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = pres.displayModelName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = ext.secondaryLabel,
-                            )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = 6.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(SettingsRadii.Pill))
-                                        .background(ext.searchBackground)
-                                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                                ) {
-                                    Text(
-                                        text = "${pres.displayOsLabel} (${pres.displaySoftwareVersion})",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
+                        SettingsInfoRow(
+                            label = "Device Name",
+                            value = pres.displayDeviceName,
+                        )
+                        SettingsHairlineDivider(hasLeadingIcon = false)
+                        SettingsInfoRow(
+                            label = "OS",
+                            value = pres.displayOsLabel,
+                        )
+                        SettingsHairlineDivider(hasLeadingIcon = false)
+                        SettingsInfoRow(
+                            label = "Software Version",
+                            value = pres.displaySoftwareVersion,
+                        )
+                        SettingsHairlineDivider(hasLeadingIcon = false)
+                        SettingsInfoRow(
+                            label = "Model Name",
+                            value = pres.displayModelName,
+                        )
+                        SettingsHairlineDivider(hasLeadingIcon = false)
+                        SettingsInfoRow(
+                            label = "Model Number",
+                            value = pres.displayModelNumber,
+                            onClick = {
+                                if (sevenTapDetector.registerTap()) {
+                                    onOpenIdentityCustomization()
                                 }
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(SettingsRadii.Pill))
-                                        .background(ext.searchBackground)
-                                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                                ) {
-                                    Text(
-                                        text = pres.displayStorageLabel,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
-                            }
-                        }
+                            },
+                            modifier = Modifier.testTag("model_number_row"),
+                            monospacedValue = true,
+                        )
+                        SettingsHairlineDivider(hasLeadingIcon = false)
+                        SettingsInfoRow(
+                            label = "Storage Capacity",
+                            value = pres.displayStorageLabel,
+                        )
                     }
                 }
 
@@ -235,7 +206,7 @@ fun AboutScreen(
                             ) {
                                 SettingsIconBadge(
                                     icon = Icons.Rounded.WarningAmber,
-                                    backgroundColor = ext.warningContent,
+                                    backgroundColor = SettingsColors.Orange,
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(
@@ -248,7 +219,7 @@ fun AboutScreen(
                                         color = ext.warningContent,
                                     )
                                     Text(
-                                        text = "Only the presentation card inside this app reflects your custom profile. Actual hardware specs remain unchanged below.",
+                                        text = "Only the top card inside this app reflects your custom profile. Actual Android hardware specs remain unchanged below.",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = ext.secondaryLabel,
                                     )
@@ -272,57 +243,12 @@ fun AboutScreen(
                     }
                 }
 
-                // Presentation Identity Card (reflects custom profile when enabled, else real device)
-                item {
-                    SettingsSectionHeader("Device Presentation")
-                    SettingsGroupedCard {
-                        SettingsInfoRow(
-                            label = "Device Name",
-                            value = pres.displayDeviceName,
-                            icon = Icons.Rounded.PhoneAndroid,
-                            iconColor = SettingsColors.Blue,
-                        )
-                        SettingsHairlineDivider()
-                        SettingsInfoRow(
-                            label = "Model Name",
-                            value = pres.displayModelName,
-                        )
-                        SettingsHairlineDivider(hasLeadingIcon = false)
-                        SettingsInfoRow(
-                            label = "OS",
-                            value = pres.displayOsLabel,
-                        )
-                        SettingsHairlineDivider(hasLeadingIcon = false)
-                        SettingsInfoRow(
-                            label = "Software Version",
-                            value = pres.displaySoftwareVersion,
-                        )
-                        SettingsHairlineDivider(hasLeadingIcon = false)
-                        SettingsInfoRow(
-                            label = "Storage Capacity",
-                            value = pres.displayStorageLabel,
-                        )
-                        SettingsHairlineDivider(hasLeadingIcon = false)
-                        SettingsInfoRow(
-                            label = "Model Number",
-                            value = pres.displayModelNumber,
-                            onClick = {
-                                if (sevenTapDetector.registerTap()) {
-                                    onOpenIdentityCustomization()
-                                }
-                            },
-                            modifier = Modifier.testTag("model_number_row"),
-                            monospacedValue = true,
-                        )
-                    }
-                }
-
-                // Visually distinct Verified Hardware & Android OS Specifications
+                // Visually distinct Verified Hardware & Android System card (icon-less rows per reference)
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.VerifiedUser,
@@ -337,13 +263,8 @@ fun AboutScreen(
                         )
                     }
                     SettingsGroupedCard(inset = true) {
-                        SettingsInfoRow(
-                            label = "Manufacturer",
-                            value = real.manufacturer,
-                            icon = Icons.Rounded.Info,
-                            iconColor = SettingsColors.Purple,
-                        )
-                        SettingsHairlineDivider()
+                        SettingsInfoRow("Manufacturer", real.manufacturer)
+                        SettingsHairlineDivider(hasLeadingIcon = false)
                         SettingsInfoRow("Hardware Model", real.model, monospacedValue = true)
                         SettingsHairlineDivider(hasLeadingIcon = false)
                         SettingsInfoRow("Android Version", "${real.androidVersion} (API ${real.sdkInt})")
@@ -357,17 +278,12 @@ fun AboutScreen(
                     SettingsSectionFooter("Read directly from Android system APIs and unaffected by custom in-app presentation profiles.")
                 }
 
+                // Metrics group matching reference About's Songs / Videos / Photos / Capacity block
                 item {
                     SettingsSectionHeader("Processor, Memory & Display")
                     SettingsGroupedCard(inset = true) {
-                        SettingsInfoRow(
-                            label = "CPU Architecture",
-                            value = real.cpuArchitecture,
-                            icon = Icons.Rounded.Memory,
-                            iconColor = SettingsColors.Teal,
-                            monospacedValue = true,
-                        )
-                        SettingsHairlineDivider()
+                        SettingsInfoRow("CPU Architecture", real.cpuArchitecture, monospacedValue = true)
+                        SettingsHairlineDivider(hasLeadingIcon = false)
                         SettingsInfoRow("Processor", real.processorInfo)
                         SettingsHairlineDivider(hasLeadingIcon = false)
                         SettingsInfoRow(

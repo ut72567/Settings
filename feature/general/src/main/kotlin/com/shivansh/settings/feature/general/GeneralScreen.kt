@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,7 +32,7 @@ import com.shivansh.settings.core.common.UiState
 import com.shivansh.settings.core.data.repository.GeneralRepository
 import com.shivansh.settings.core.designsystem.ErrorStateCard
 import com.shivansh.settings.core.designsystem.LoadingStateCard
-import com.shivansh.settings.core.designsystem.SettingsColors
+import com.shivansh.settings.core.designsystem.SettingsCategoryHeroCard
 import com.shivansh.settings.core.designsystem.SettingsConfirmationDialog
 import com.shivansh.settings.core.designsystem.SettingsGroupedCard
 import com.shivansh.settings.core.designsystem.SettingsHairlineDivider
@@ -116,12 +117,21 @@ fun GeneralScreen(
     SettingsScaffold(
         title = "General",
         onBack = onBack,
+        showLargeTitle = false,
+        showCompactTitleImmediately = false,
         actions = {
             IconButton(onClick = viewModel::refreshGeneral) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
             }
         },
     ) {
+        item {
+            SettingsCategoryHeroCard(
+                icon = Icons.Rounded.Settings,
+                title = "General",
+                description = "Manage your overall setup and preferences, including software info, language, date and time, defaults, and developer options.",
+            )
+        }
         when (val current = state) {
             is UiState.Loading -> item { LoadingStateCard("Loading system preferences...") }
             is UiState.Error -> item { ErrorStateCard(current.message, onRetry = viewModel::refreshGeneral) }
@@ -129,21 +139,19 @@ fun GeneralScreen(
                 val ov = current.data
 
                 item {
-                    SettingsSectionHeader("Device & Software")
                     SettingsGroupedCard {
                         SettingsNavigationRow(
                             title = "About",
-                            subtitle = "Device specs, OS, kernel & hardware info",
                             icon = Icons.Rounded.Info,
-                            iconColor = SettingsColors.Blue,
+                            neutralIcon = true,
                             onClick = onOpenAbout,
                         )
                         SettingsHairlineDivider()
                         SettingsNavigationRow(
                             title = "System Update",
-                            subtitle = "Android ${Build.VERSION.RELEASE} • Patch ${Build.VERSION.SECURITY_PATCH}",
+                            value = "Android ${Build.VERSION.RELEASE}",
                             icon = Icons.Rounded.SystemUpdate,
-                            iconColor = SettingsColors.Green,
+                            neutralIcon = true,
                             onClick = {
                                 SystemIntentLauncher.launchAction(context, "android.settings.SYSTEM_UPDATE_SETTINGS")
                             },
@@ -152,14 +160,12 @@ fun GeneralScreen(
                 }
 
                 item {
-                    SettingsSectionHeader("Language, Date & Input")
                     SettingsGroupedCard {
                         SettingsNavigationRow(
                             title = "Language & Region",
-                            subtitle = ov.currentCountry.ifBlank { "System locale" },
                             value = ov.currentLanguageTag,
                             icon = Icons.Rounded.Language,
-                            iconColor = SettingsColors.Indigo,
+                            neutralIcon = true,
                             onClick = {
                                 SystemIntentLauncher.launchAction(context, Settings.ACTION_LOCALE_SETTINGS)
                             },
@@ -167,10 +173,9 @@ fun GeneralScreen(
                         SettingsHairlineDivider()
                         SettingsNavigationRow(
                             title = "Date & Time",
-                            subtitle = "Auto time: ${ov.isAutoTimeEnabled?.let { if (it) "On" else "Off" } ?: "System"} • ${if (ov.is24HourFormat) "24-hour" else "12-hour"}",
                             value = ov.timeZoneId,
                             icon = Icons.Rounded.Schedule,
-                            iconColor = SettingsColors.Orange,
+                            neutralIcon = true,
                             onClick = {
                                 SystemIntentLauncher.launchAction(context, Settings.ACTION_DATE_SETTINGS)
                             },
@@ -178,11 +183,9 @@ fun GeneralScreen(
                         SettingsHairlineDivider()
                         SettingsNavigationRow(
                             title = "Keyboards",
-                            subtitle = ov.keyboards.filter { it.isEnabled }.joinToString { it.label }
-                                .ifBlank { "Manage input methods" },
                             value = "${ov.keyboards.count { it.isEnabled }} active",
                             icon = Icons.Rounded.Keyboard,
-                            iconColor = SettingsColors.Slate,
+                            neutralIcon = true,
                             onClick = {
                                 SystemIntentLauncher.launchAction(context, Settings.ACTION_INPUT_METHOD_SETTINGS)
                             },
@@ -192,7 +195,7 @@ fun GeneralScreen(
                             title = "Navigation & Gestures",
                             value = ov.navigationModeLabel,
                             icon = Icons.Rounded.Gesture,
-                            iconColor = SettingsColors.Teal,
+                            neutralIcon = true,
                             onClick = {
                                 SystemIntentLauncher.launchAction(context, Settings.ACTION_DISPLAY_SETTINGS)
                             },
@@ -201,14 +204,13 @@ fun GeneralScreen(
                 }
 
                 item {
-                    SettingsSectionHeader("Default Applications")
                     SettingsGroupedCard {
                         ov.defaultApps.forEachIndexed { idx, entry ->
                             SettingsNavigationRow(
                                 title = entry.roleLabel,
                                 value = entry.currentHandlerLabel,
                                 icon = Icons.Rounded.Apps,
-                                iconColor = SettingsColors.Cyan,
+                                neutralIcon = true,
                                 onClick = {
                                     SystemIntentLauncher.launchAction(context, entry.actionIntentName)
                                 },
@@ -221,13 +223,11 @@ fun GeneralScreen(
                 }
 
                 item {
-                    SettingsSectionHeader("Backup, Reset & Developer")
                     SettingsGroupedCard {
                         SettingsNavigationRow(
                             title = "Backup",
-                            subtitle = "Manage system backup and restore options",
                             icon = Icons.Rounded.Backup,
-                            iconColor = SettingsColors.Blue,
+                            neutralIcon = true,
                             onClick = {
                                 SystemIntentLauncher.launchAction(context, Settings.ACTION_PRIVACY_SETTINGS)
                             },
@@ -235,18 +235,16 @@ fun GeneralScreen(
                         SettingsHairlineDivider()
                         SettingsNavigationRow(
                             title = "Reset Options",
-                            subtitle = "Requires explicit confirmation before opening",
                             icon = Icons.Rounded.RestartAlt,
-                            iconColor = SettingsColors.Red,
+                            destructive = true,
                             onClick = { showResetConfirm = true },
                         )
                         SettingsHairlineDivider()
                         SettingsNavigationRow(
                             title = "Developer Options",
-                            subtitle = "Debugging, animation scales, build & graphics details",
                             value = if (ov.isDeveloperOptionsEnabled) "Enabled" else "Off",
                             icon = Icons.Rounded.Code,
-                            iconColor = SettingsColors.Purple,
+                            neutralIcon = true,
                             onClick = onOpenDeveloper,
                         )
                     }
@@ -267,6 +265,7 @@ fun DeveloperOptionsScreen(
     SettingsScaffold(
         title = "Developer Options",
         onBack = onBack,
+        showLargeTitle = false,
         actions = {
             IconButton(onClick = viewModel::refreshDeveloper) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
