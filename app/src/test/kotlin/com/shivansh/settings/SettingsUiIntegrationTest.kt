@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -116,7 +117,7 @@ class SettingsUiIntegrationTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Identity Presentation").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("iPhone 16 Pro").assertIsDisplayed()
+        composeRule.onAllNodesWithText("iPhone 16 Pro").onFirst().assertIsDisplayed()
         composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasText("256 GB"))
         composeRule.onNodeWithText("256 GB").performClick()
         composeRule.onNodeWithTag("settings_lazy_list")
