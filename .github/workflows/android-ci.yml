@@ -42,7 +42,7 @@ jobs:
 
       - name: Run unit & Compose UI tests (Standalone & Privileged)
         id: unit_tests
-        run: ./gradlew test testStandaloneDebugUnitTest testPrivilegedDebugUnitTest --no-daemon --stacktrace
+        run: ./gradlew :core:capabilities:test :core:model:test testDebugUnitTest :app:testStandaloneDebugUnitTest :app:testPrivilegedDebugUnitTest --no-daemon --stacktrace
 
       - name: Annotate failed unit tests
         if: failure() && steps.unit_tests.outcome == 'failure'
