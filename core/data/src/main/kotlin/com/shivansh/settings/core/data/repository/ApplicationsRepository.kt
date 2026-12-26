@@ -48,7 +48,10 @@ class ApplicationsRepository(
                 isEnabled = appInfo.enabled,
                 targetSdk = appInfo.targetSdkVersion,
             )
-        }.sortedWith(compareBy<InstalledAppInfo> { it.isSystemApp }.thenBy { it.appName.lowercase() })
+        }.sortedWith(
+            compareBy<InstalledAppInfo> { it.isSystemApp }
+                .thenBy { it.appName.lowercase() },
+        )
     }
 
     suspend fun getAppDetail(packageName: String): AppDetailInfo? = withContext(dispatchers.io) {
@@ -152,7 +155,10 @@ class ApplicationsRepository(
                         }
                         else -> null
                     }
-                    intent?.let { pm.resolveActivity(it, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == packageName } == true
+                    val resolved = intent?.let {
+                        pm.resolveActivity(it, PackageManager.MATCH_DEFAULT_ONLY)
+                    }
+                    resolved?.activityInfo?.packageName == packageName
                 } else {
                     false
                 }

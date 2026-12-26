@@ -41,7 +41,10 @@ class NotificationRepository(
                     isSystemApp = isSystem,
                 )
             }
-            .sortedWith(compareBy<AppNotificationSummary> { it.isSystemApp }.thenBy { it.appName.lowercase() })
+            .sortedWith(
+                compareBy<AppNotificationSummary> { it.isSystemApp }
+                    .thenBy { it.appName.lowercase() },
+            )
 
         val lockScreenMode = runCatching {
             val showAll = Settings.Secure.getInt(context.contentResolver, "lock_screen_show_notifications", 1)

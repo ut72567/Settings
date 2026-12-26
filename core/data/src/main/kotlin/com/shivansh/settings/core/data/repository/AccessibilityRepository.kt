@@ -33,7 +33,10 @@ class AccessibilityRepository(
                 packageName = info.resolveInfo.serviceInfo.packageName,
                 isEnabled = info.id in enabledIds,
             )
-        }.sortedWith(compareByDescending<AccessibilityServiceSummary> { it.isEnabled }.thenBy { it.label.lowercase() })
+        }.sortedWith(
+            compareByDescending<AccessibilityServiceSummary> { it.isEnabled }
+                .thenBy { it.label.lowercase() },
+        )
 
         val fontScale = runCatching {
             Settings.System.getFloat(context.contentResolver, Settings.System.FONT_SCALE, 1.0f)

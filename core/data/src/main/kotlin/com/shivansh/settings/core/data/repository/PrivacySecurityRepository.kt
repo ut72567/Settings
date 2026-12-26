@@ -66,7 +66,10 @@ class PrivacySecurityRepository(
                     appName = appInfo.loadLabel(pm).toString(),
                     isGranted = granted,
                 )
-            }.sortedWith(compareByDescending<AppPermissionStatus> { it.isGranted }.thenBy { it.appName.lowercase() })
+            }.sortedWith(
+                compareByDescending<AppPermissionStatus> { it.isGranted }
+                    .thenBy { it.appName.lowercase() },
+            )
 
             PermissionCategorySummary(
                 id = id,
