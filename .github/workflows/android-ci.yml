@@ -1,0 +1,99 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Format, Unit Tests, Lint & Debug APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 35 & Build Tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run ktlint formatting & static checks
+        run: ./gradlew ktlintCheck --no-daemon --stacktrace
+
+      - name: Run unit & Compose UI tests (Standalone & Privileged)
+        run: ./gradlew test testStandaloneDebugUnitTest testPrivilegedDebugUnitTest --no-daemon --stacktrace
+
+      - name: Run Android Lint
+        run: ./gradlew :app:lintStandaloneDebug :app:lintPrivilegedDebug --no-daemon --stacktrace
+
+      - name: Build Standalone & Privileged Debug APKs
+        run: ./gradlew :app:assembleStandaloneDebug :app:assemblePrivilegedDebug --no-daemon --stacktrace
+
+      - name: Prepare APK artifacts
+        if: success()
+        run: |
+          mkdir -p artifacts/apks
+          cp app/build/outputs/apk/standalone/debug/*.apk artifacts/apks/Settings-standalone-debug.apk
+          cp app/build/outputs/apk/privileged/debug/*.apk artifacts/apks/Settings-privileged-debug.apk
+          ls -lh artifacts/apks/
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: "**/build/reports/tests/**"
+          if-no-files-found: ignore
+
+      - name: Upload Lint Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
+
+      - name: Upload Standalone Debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Settings-standalone-debug-apk
+          path: artifacts/apks/Settings-standalone-debug.apk
+
+      - name: Upload Privileged Debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Settings-privileged-debug-apk
+          path: artifacts/apks/Settings-privileged-debug.apk
+
+      - name: Write CI Summary
+        if: always()
+        run: |
+          echo "### Android CI Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Variant builds: \`standaloneDebug\`, \`privilegedDebug\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Static check: \`ktlintCheck\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Unit & UI tests: \`test\`, \`testStandaloneDebugUnitTest\`, \`testPrivilegedDebugUnitTest\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Lint: \`lintStandaloneDebug\`, \`lintPrivilegedDebug\`" >> "$GITHUB_STEP_SUMMARY"

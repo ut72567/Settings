@@ -1,0 +1,15 @@
+android_app_import {
+    name: "ShivanshSettings",
+    apk: "Settings-privileged-release.apk",
+    presigned: false,
+    certificate: "platform",
+    privileged: true,
+    required: ["privapp-permissions-com.shivansh.settings.xml"],
+    overrides: ["Settings"],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-com.shivansh.settings.xml",
+    src: "privapp-permissions-com.shivansh.settings.xml",
+    sub_dir: "permissions",
+}

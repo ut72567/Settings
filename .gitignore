@@ -1,0 +1,36 @@
+# Gradle & Android build artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.iml
+.gradle/
+build/
+*/build/
+*/*/build/
+captures/
+.cxx/
+local.properties
+proguard/
+output.json
+
+# IDE & OS
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Signing & Secrets (NEVER commit keys or credentials)
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+keystore.properties
+signing.properties
+
+# Logs & temporary files
+*.log
+hs_err_pid*

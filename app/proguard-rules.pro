@@ -1,0 +1,2 @@
+-keep class com.shivansh.settings.core.model.** { *; }
+-dontwarn kotlinx.serialization.**
