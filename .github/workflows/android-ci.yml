@@ -94,7 +94,55 @@ jobs:
           PY
 
       - name: Run Android Lint
+        id: android_lint
         run: ./gradlew :app:lintStandaloneDebug :app:lintPrivilegedDebug --no-daemon --stacktrace
+
+      - name: Annotate failed Android Lint issues
+        if: failure() && steps.android_lint.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          def escape(value: str) -> str:
+              return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+          issues = []
+          for xml_path in sorted(glob.glob("**/build/reports/lint-results-*.xml", recursive=True)):
+              try:
+                  root = ET.parse(xml_path).getroot()
+              except Exception:
+                  continue
+              for issue in root.findall("issue"):
+                  sev = issue.attrib.get("severity", "")
+                  if sev not in ("Error", "Fatal"):
+                      continue
+                  issue_id = issue.attrib.get("id", "unknown")
+                  msg = issue.attrib.get("message", "")
+                  loc = issue.find("location")
+                  loc_str = ""
+                  if loc is not None:
+                      f = loc.attrib.get("file", "")
+                      line = loc.attrib.get("line", "")
+                      loc_str = f"{f}:{line}" if line else f
+                  issues.append((issue_id, sev, loc_str, msg))
+
+          if not issues:
+              print("::error title=android-lint::Android Lint step failed before producing XML Error/Fatal entries.")
+          else:
+              seen = set()
+              emitted = 0
+              for issue_id, sev, loc_str, msg in issues:
+                  key = (issue_id, loc_str, msg[:120])
+                  if key in seen:
+                      continue
+                  seen.add(key)
+                  if emitted < 9:
+                      title = f"{issue_id} ({sev})"
+                      body = f"{loc_str} - {msg}" if loc_str else msg
+                      print(f"::error title={escape(title)}::{escape(body[:1200])}")
+                      emitted += 1
+          PY
 
       - name: Build Standalone & Privileged Debug APKs
         run: ./gradlew :app:assembleStandaloneDebug :app:assemblePrivilegedDebug --no-daemon --stacktrace
