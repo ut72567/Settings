@@ -13,8 +13,8 @@ import android.os.storage.StorageManager
 import com.shivansh.settings.core.common.DispatcherProvider
 import com.shivansh.settings.core.model.AppDetailInfo
 import com.shivansh.settings.core.model.InstalledAppInfo
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.withContext
 
 class ApplicationsRepository(

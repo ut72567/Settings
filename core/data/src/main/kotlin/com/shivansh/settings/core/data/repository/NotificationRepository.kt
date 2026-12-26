@@ -13,8 +13,8 @@ import com.shivansh.settings.core.data.local.SettingsDao
 import com.shivansh.settings.core.model.AppNotificationSummary
 import com.shivansh.settings.core.model.FocusProfile
 import com.shivansh.settings.core.model.NotificationOverview
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 

@@ -2,8 +2,8 @@ package com.shivansh.settings.core.capabilities
 
 import com.shivansh.settings.core.model.CapabilityId
 import com.shivansh.settings.core.model.CapabilityState
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
-import com.shivansh.settings.core.permissions.PermissionChecker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

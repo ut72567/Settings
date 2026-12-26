@@ -13,8 +13,8 @@ import androidx.biometric.BiometricManager
 import com.shivansh.settings.core.common.DispatcherProvider
 import com.shivansh.settings.core.model.AppPermissionStatus
 import com.shivansh.settings.core.model.PermissionCategorySummary
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SecurityOverview
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.withContext
 
 class PrivacySecurityRepository(

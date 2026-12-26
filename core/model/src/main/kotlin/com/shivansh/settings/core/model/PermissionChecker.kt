@@ -1,6 +1,4 @@
-package com.shivansh.settings.core.permissions
-
-import com.shivansh.settings.core.model.SpecialPermission
+package com.shivansh.settings.core.model
 
 interface PermissionChecker {
     fun hasPermission(permission: String): Boolean

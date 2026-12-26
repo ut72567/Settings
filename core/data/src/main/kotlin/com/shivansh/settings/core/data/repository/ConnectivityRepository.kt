@@ -19,10 +19,10 @@ import com.shivansh.settings.core.model.ConnectivityOverview
 import com.shivansh.settings.core.model.EthernetStatus
 import com.shivansh.settings.core.model.MobileNetworkStatus
 import com.shivansh.settings.core.model.NetworkDiagnosticsResult
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SimSlotInfo
 import com.shivansh.settings.core.model.VpnStatus
 import com.shivansh.settings.core.model.WifiStatus
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.withContext
 import java.net.Inet4Address
 import java.net.NetworkInterface

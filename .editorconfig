@@ -14,6 +14,8 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_max-line-length = disabled
 ktlint_standard_no-wildcard-imports = disabled
 ktlint_standard_value-argument-comment = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
 
 [*.{xml,yml,yaml,json,md}]
 indent_size = 2

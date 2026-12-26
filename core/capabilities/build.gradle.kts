@@ -8,7 +8,6 @@ kotlin {
 
 dependencies {
     implementation(project(":core:model"))
-    implementation(project(":core:permissions"))
 
     testImplementation(libs.junit)
 }

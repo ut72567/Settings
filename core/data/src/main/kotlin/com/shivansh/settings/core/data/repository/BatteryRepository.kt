@@ -11,8 +11,8 @@ import android.os.PowerManager
 import com.shivansh.settings.core.common.DispatcherProvider
 import com.shivansh.settings.core.model.AppBatteryUsageItem
 import com.shivansh.settings.core.model.BatteryInfo
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 

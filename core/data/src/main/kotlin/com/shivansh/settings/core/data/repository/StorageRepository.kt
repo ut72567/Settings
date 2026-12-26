@@ -8,11 +8,11 @@ import android.os.UserHandle
 import android.os.storage.StorageManager
 import com.shivansh.settings.core.common.DispatcherProvider
 import com.shivansh.settings.core.model.CleanupRecommendation
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
 import com.shivansh.settings.core.model.StorageCategoryBreakdown
 import com.shivansh.settings.core.model.StorageOverview
 import com.shivansh.settings.core.model.StorageVolumeInfo
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.withContext
 
 class StorageRepository(

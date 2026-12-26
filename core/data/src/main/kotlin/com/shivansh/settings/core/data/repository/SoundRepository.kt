@@ -6,11 +6,11 @@ import android.media.AudioManager
 import android.media.RingtoneManager
 import android.provider.Settings
 import com.shivansh.settings.core.common.DispatcherProvider
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.RingerModeOption
 import com.shivansh.settings.core.model.SoundState
 import com.shivansh.settings.core.model.SpecialPermission
 import com.shivansh.settings.core.model.VolumeStreamInfo
-import com.shivansh.settings.core.permissions.PermissionChecker
 import kotlinx.coroutines.withContext
 
 class SoundRepository(

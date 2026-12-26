@@ -4,8 +4,8 @@ import com.shivansh.settings.core.model.CapabilityDescriptor
 import com.shivansh.settings.core.model.CapabilityId
 import com.shivansh.settings.core.model.CapabilityState
 import com.shivansh.settings.core.model.CapabilityStatus
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.model.SpecialPermission
-import com.shivansh.settings.core.permissions.PermissionChecker
 
 class CapabilityEngine(
     private val permissionChecker: PermissionChecker,

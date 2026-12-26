@@ -22,8 +22,8 @@ import com.shivansh.settings.core.data.repository.SoundRepository
 import com.shivansh.settings.core.data.repository.StorageRepository
 import com.shivansh.settings.core.domain.ManageIdentityProfileUseCase
 import com.shivansh.settings.core.domain.SearchSettingsUseCase
+import com.shivansh.settings.core.model.PermissionChecker
 import com.shivansh.settings.core.permissions.AndroidPermissionChecker
-import com.shivansh.settings.core.permissions.PermissionChecker
 
 class AppContainer(application: Application) {
     private val context = application.applicationContext
